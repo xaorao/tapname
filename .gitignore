@@ -1,0 +1,35 @@
+# study material and third-party clones stay out of the repository
+research/
+qie/repos/
+qie/site/
+experiments/fork/lib/
+experiments/fork/out/
+experiments/fork/cache/
+
+# secrets
+.secrets/
+.env
+.env.*
+!.env.example
+
+# build output
+node_modules/
+.next/
+out/
+cache/
+broadcast/
+*.log
+.DS_Store
+test-results/
+playwright-report/
+data/
+
+# fetched by contracts/script/install-deps.sh
+contracts/lib/
+contracts/deployments/local.json
+.next-public/
+.vercel/
+
+# private working files and third-party copies
+CLAUDE.md
+qie/docs/

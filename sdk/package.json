@@ -1,0 +1,12 @@
+{
+  "name": "tapname",
+  "version": "0.1.0",
+  "description": "Take payments by name on QIE: hosted checkout, payment lookup and webhook verification.",
+  "type": "module",
+  "main": "./tapname.mjs",
+  "exports": "./tapname.mjs",
+  "files": ["tapname.mjs", "README.md"],
+  "engines": { "node": ">=18" },
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}

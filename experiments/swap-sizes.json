@@ -1,0 +1,80 @@
+[
+ {
+  "usd_out": 0.5,
+  "qie_in": "3.16482661301637777",
+  "impact_pct": 0.011,
+  "total_cost_pct": 0.3109,
+  "warnings": []
+ },
+ {
+  "usd_out": 1,
+  "qie_in": "6.330348397146803634",
+  "impact_pct": 0.022,
+  "total_cost_pct": 0.3219,
+  "warnings": []
+ },
+ {
+  "usd_out": 5,
+  "qie_in": "31.679576340117105358",
+  "impact_pct": 0.1098,
+  "total_cost_pct": 0.4095,
+  "warnings": []
+ },
+ {
+  "usd_out": 20,
+  "qie_in": "127.137570458873431149",
+  "impact_pct": 0.4392,
+  "total_cost_pct": 0.7379,
+  "warnings": []
+ },
+ {
+  "usd_out": 50,
+  "qie_in": "319.961198199827124198",
+  "impact_pct": 1.098,
+  "total_cost_pct": 1.3947,
+  "warnings": []
+ },
+ {
+  "usd_out": 100,
+  "qie_in": "647.106745459725887467",
+  "impact_pct": 2.1961,
+  "total_cost_pct": 2.4895,
+  "warnings": []
+ },
+ {
+  "usd_out": 250,
+  "qie_in": "1674.153561312831242398",
+  "impact_pct": 5.4902,
+  "total_cost_pct": 5.7737,
+  "warnings": [
+   "PRICE_IMPACT_HIGH"
+  ]
+ },
+ {
+  "usd_out": 500,
+  "qie_in": "3554.809878988695324368",
+  "impact_pct": 10.9804,
+  "total_cost_pct": 11.2474,
+  "warnings": [
+   "PRICE_IMPACT_VERY_HIGH"
+  ]
+ },
+ {
+  "usd_out": 1000,
+  "qie_in": "8109.964030445955460974",
+  "impact_pct": 21.9607,
+  "total_cost_pct": 22.1948,
+  "warnings": [
+   "PRICE_IMPACT_VERY_HIGH"
+  ]
+ },
+ {
+  "usd_out": 2500,
+  "qie_in": "35084.301087785605345927",
+  "impact_pct": 54.9018,
+  "total_cost_pct": 55.0371,
+  "warnings": [
+   "PRICE_IMPACT_VERY_HIGH"
+  ]
+ }
+]

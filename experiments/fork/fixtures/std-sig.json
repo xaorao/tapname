@@ -1,0 +1,8 @@
+{
+ "authenticatorData": "0x49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000001",
+ "clientDataJSON": "{\"type\":\"webauthn.get\",\"challenge\":\"bnUeVSYM0Vx1VskV9tt0qP0EsX5qKPvtoG5xPLtujCo\",\"origin\":\"http://localhost:3000\",\"crossOrigin\":false}",
+ "challengeIndex": 23,
+ "typeIndex": 1,
+ "r": "0xa2829b9cfb9a1695cfa49824e1ea86a1bb71ac2d98a36c6f8b7ca25b665464cc",
+ "s": "0x3601eb859e47eb3c849c3b960a2150309b23ec1e61553f7b74afe6fa1a9dd2f3"
+}

@@ -1,0 +1,6 @@
+{
+  "rewrites": [
+    { "source": "/", "destination": "https://investor-email-huntington-blair.trycloudflare.com/" },
+    { "source": "/:path*", "destination": "https://investor-email-huntington-blair.trycloudflare.com/:path*" }
+  ]
+}

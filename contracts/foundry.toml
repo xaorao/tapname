@@ -1,0 +1,33 @@
+[profile.default]
+src = "src"
+out = "out"
+libs = ["lib"]
+evm_version = "shanghai"
+optimizer = true
+optimizer_runs = 200
+bytecode_hash = "none"
+cbor_metadata = false
+remappings = [
+  "forge-std/=lib/forge-std/src/",
+  "account-abstraction/=lib/account-abstraction/contracts/",
+  "smart-wallet/=lib/smart-wallet/src/",
+  "webauthn-sol/=lib/webauthn-sol/src/",
+  "solady/=lib/solady/src/",
+  "FreshCryptoLib/=lib/FreshCryptoLib/solidity/src/",
+  "openzeppelin-contracts/=lib/openzeppelin-contracts/",
+  # only the EntryPoint and paymaster (account-abstraction v0.6) import by this path, and they need OpenZeppelin 4
+  "@openzeppelin/contracts/=lib/openzeppelin-contracts-v4/contracts/",
+]
+fs_permissions = [{ access = "read-write", path = "./deployments" }, { access = "read", path = "./test/fixtures" }]
+
+# The local test engine only has the P-256 check at 0x100 under newer rules than QIE runs.
+# Contracts are still compiled for Shanghai; this profile changes the engine, not the bytecode target.
+[profile.p256]
+evm_version = "osaka"
+ffi = true
+
+[rpc_endpoints]
+qie = "https://rpc1mainnet.qie.digital"
+
+[fmt]
+line_length = 120

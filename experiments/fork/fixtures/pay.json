@@ -1,0 +1,11 @@
+{
+ "x": "0xb939cd552a357054dbc6639a7d898deb1b14923f29f1905e9dd3d565471d6220",
+ "y": "0x75abedff8c6c169500b6b9b73e5c00f5dbeceaacf01e4021f98f26383e8a9232",
+ "rpIdHash": "0x49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d9763",
+ "authenticatorData": "0x49960de5880e8c687434170f6476605b8fe4aeb9a28632c7995cf3ba831d97630500000002",
+ "clientDataJSON": "{\"type\":\"webauthn.get\",\"challenge\":\"waHdjXp5z-9ThJBqsmgGTpK3dXPAgEHvq9d0oC5X5cw\",\"origin\":\"http://localhost:65009\",\"crossOrigin\":false}",
+ "challengeIndex": 23,
+ "typeIndex": 1,
+ "r": "0xca920d92697b37f310ee291ac02ff6194a17cb8de7d59d153dc91b894bc2f1c8",
+ "s": "0x0ce61b9a6b509578fc5772fdab51ce43928c1fe23de1362f0fade9ccceee8c24"
+}
