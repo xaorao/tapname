@@ -4,7 +4,7 @@
 
 **The one guarantee:** money sent to a name reaches its owner in the same transaction, and nobody, including us, can hold, freeze or redirect it.
 
-Live on QIE mainnet at **https://tapname.vercel.app**. Everything below ends in something you read from the chain yourself.
+Live on QIE mainnet at **https://tapname.vercel.app**. Source: **https://github.com/xaorao/tapname**. Everything below ends in something you read from the chain yourself.
 
 ## Pick a path
 

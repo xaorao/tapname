@@ -2,7 +2,7 @@
 
 **Pay anyone by name, with your face.** No wallet app, no seed phrase, no gas. Live on QIE mainnet.
 
-**[Open the app](https://tapname.vercel.app)** · **[For judges](JUDGE.md)** · **[Contracts and proof](https://tapname.vercel.app/proof)** · **[Honest limits](https://tapname.vercel.app/limits)**
+**[Open the app](https://tapname.vercel.app)** · **[Source](https://github.com/xaorao/tapname)** · **[For judges](JUDGE.md)** · **[Contracts and proof](https://tapname.vercel.app/proof)** · **[Honest limits](https://tapname.vercel.app/limits)**
 
 > **The one guarantee:** money sent to a name reaches its owner in the same transaction, and nobody, including us, can hold, freeze or redirect it.
 

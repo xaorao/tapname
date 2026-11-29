@@ -25,6 +25,7 @@ export function DocPage({ jp, title, lede, children }: { jp: string; title: stri
         <Link href="/limits">Honest limits</Link>
         <Link href="/developers">Developers</Link>
         <Link href="/discover">Discover</Link>
+        <a href="https://github.com/xaorao/tapname" target="_blank" rel="noopener noreferrer">Source code</a>
       </footer>
     </div>
   );

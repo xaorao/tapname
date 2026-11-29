@@ -240,6 +240,7 @@ export default async function Landing() {
             <Link href="/developers">Developers</Link>
             <Link href="/proof">Contracts and proof</Link>
             <Link href="/limits">Honest limits</Link>
+            <a href="https://github.com/xaorao/tapname" target="_blank" rel="noopener noreferrer">Source code</a>
           </div>
         </div>
       </footer>

@@ -4,6 +4,15 @@ The running record of what was done, with evidence. Newest entry first. Each ent
 
 ---
 
+## Always-on hosting, trial money, QUSDC and swap payments on mainnet, public repository
+
+All four asked for by Prateek.
+
+- **Always on:** a macOS login service (`~/Library/LaunchAgents/com.tapname.public.plist`) runs `app/script/serve-forever.sh`, which starts the public site and checks it every half minute on addresses that are never cached; two failed checks in a row restart the app, the tunnel and the public address. Tested: with the app and tunnel killed, the site came back by itself; with the service itself killed, macOS restarted it. `caffeinate` keeps the machine awake while it serves. After a reboot the site starts when the user logs in; automatic login is not set on this Mac.
+- **Trial money for newcomers and judges:** the add-money screen offers "Give me $1.10 to try it" from a separate float wallet (`MAINNET_FLOAT_*` in `.secrets/mainnet.env`, 18 QIE put in). One grant per account and per connection a day, 25 in all, never to an account that already holds enough, and the count shown is what the float can really cover. Decided instead of a funded money link in the public repository, which key-scanning bots would empty. Tested locally at both sizes (`e2e/trial.spec.ts`: grant, payment, second grant refused, signed-out refused) and once on the live site (receipt 9). What the demo page receives is moved back into the float.
+- **QUSDC and QIEDEX on mainnet:** a payment of 1 QUSDC swapped from QIE inside the checkout (receipt 7, `0x1a7dc3f0…c1e4`) and a payment in QUSDC (receipt 8, `0xbb8ed409…710b`). Fee 1% in each; the checkout held nothing after. Found: the node's gas estimate for a QIEDEX swap is too low and the first purchase reverted; added to `docs/NOTES_FOR_QIE.md`.
+- **Public repository:** https://github.com/xaorao/tapname. Before publishing, every file was checked: none of our private keys or secrets, no tokens, emails or personal paths; the long hex strings left are signature fixtures and the well-known public test keys. `CLAUDE.md` and the copy of QIE's docs are kept out. Commits use GitHub's private no-reply address. A fresh clone passes all 125 contract tests as the README says.
+
 ## Final checks after the polish, and one mistake
 
 - **Mistake, found by the live test and reverted:** I had made the relayer ask the node for a gas limit to save the minimum charge. That is wrong for ERC-4337: `handleOps` succeeds even when the payment inside it runs out of gas, so the estimate is too low. On mainnet the payment inside reverted (`0xa3298455…e201`); nobody's money went anywhere it should not, but the test's new passkey account kept the 6.05 QIE (about $1) it had been given, and its key existed only in the test browser, so that QIE cannot be recovered. The proven limit is back. The saving was about 0.002 QIE a payment, not worth the risk. `docs/NOTES_FOR_QIE.md` corrected.
