@@ -15,6 +15,7 @@ export default defineConfig({
     baseURL: process.env.E2E_BASE_URL || "http://localhost:3210",
     trace: "retain-on-failure",
     screenshot: "only-on-failure",
+    video: process.env.E2E_VIDEO ? "on" : "off",
   },
   projects: [
     { name: "phone", use: { ...devices["Pixel 7"] }, testIgnore: /engines\.spec/ },

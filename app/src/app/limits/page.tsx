@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Good to know" };
 
 export default function Limits() {
   return (
-    <DocPage jp="できないこと" title="What this cannot do, written down" lede="Every product has edges. These are ours, in plain words, so you find them here and not by surprise.">
+    <DocPage jp="しっておくこと" title="Good to know before you start" lede="How your account, your money and your privacy work here, in plain words.">
       <DocCard title="Losing your only key loses the account" tint="bg-butter">
         <p>Your account is opened by a passkey on your device. If you lose every device that holds one, and you never added a spare passkey or a backup wallet, nobody can open the account. We cannot reset it, because we never had a key.</p>
         <p>Most phones keep passkeys in the maker&apos;s cloud, which covers a lost phone for most people. Add a spare from the Me tab anyway.</p>

@@ -95,7 +95,7 @@ export function Claim({ initial }: { initial: string }) {
 
   if (step === "key") {
     return (
-      <div className="screen" style={{ ["--screen-bg" as string]: "#e3f5ec", color: "var(--on-pastel)" }}>
+      <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-green)", color: "var(--on-wash)" }}>
         <div className="row">
           <button type="button" className="round-btn bg-cream" aria-label="Back" onClick={() => setStep("name")} disabled={busy}><Icon name="back" stroke={3} /></button>
           <div className="grow" style={{ height: 14, borderRadius: 999, background: "#fff6ec", border: "var(--line)", overflow: "hidden" }} role="progressbar" aria-valuenow={2} aria-valuemin={1} aria-valuemax={3} aria-label="Step 2 of 3">
@@ -104,7 +104,7 @@ export function Claim({ initial }: { initial: string }) {
           <span className="strong" style={{ fontSize: 13 }}>2 of 3</span>
         </div>
         <div className="stack center" style={{ gap: 8, marginTop: 6 }}>
-          <span className="jp" lang="ja" style={{ color: "#4e5b52", letterSpacing: 2 }}>かぎを つくろう</span>
+          <span className="jp" lang="ja" style={{ color: "var(--wash-muted, #4e5b52)", letterSpacing: 2 }}>かぎを つくろう</span>
           <h1 className="display" style={{ fontSize: 28 }}>Your face is your key</h1>
           <p style={{ fontSize: 15, fontWeight: 700, padding: "0 8px" }}>
             <strong>{handle}</strong> is free. Lock it with Face ID or your fingerprint so only you can use it.

@@ -33,3 +33,4 @@ contracts/deployments/local.json
 # private working files and third-party copies
 CLAUDE.md
 qie/docs/
+qa-evidence/

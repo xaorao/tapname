@@ -65,7 +65,7 @@ export function Collect() {
   }
 
   const frame = (children: React.ReactNode) => (
-    <div className="screen bg-butter-soft" style={{ ["--screen-bg" as string]: "#fff0c9", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+    <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-butter)", color: "var(--on-wash)", alignItems: "center", justifyContent: "center", textAlign: "center" }}>
       {children}
     </div>
   );
@@ -108,7 +108,7 @@ export function Collect() {
       <p style={{ fontWeight: 700 }}>
         {account ? "Collect it into your account." : "Make an account with your face or fingerprint and it is yours. No app, no secret words."}
       </p>
-      <p className="small" style={{ color: "#6b4a63" }}>{formatQie(waiting)} QIE is waiting. A tiny network fee comes out of it.</p>
+      <p className="small" style={{ color: "var(--wash-muted, #6b4a63)" }}>{formatQie(waiting)} QIE is waiting. A tiny network fee comes out of it.</p>
       {error && <p role="alert" className="notice bad">{error}</p>}
       {!passkeysSupported() && !account && <p className="notice warn">This browser cannot use passkeys. Open the link in Safari, Chrome or Edge.</p>}
       <button type="button" className="btn primary big block" disabled={state === "working"} onClick={() => collect(false)}>

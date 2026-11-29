@@ -30,6 +30,14 @@
   --page-bg: var(--pink-soft);
   --accent: var(--pink);
   --accent-soft: var(--butter-soft);
+  /* whole-screen washes: pastel by day, deep tints at night */
+  --wash-sky: #d6f0f7;
+  --wash-lavender: #e6deff;
+  --wash-pink: #ffd3e0;
+  --wash-mint: #ddf2e4;
+  --wash-green: #e3f5ec;
+  --wash-butter: #fff0c9;
+  --on-wash: #3b2a3a;
 }
 
 [data-theme="ichigo"] { --page-bg: #ffd3e0; --accent: #ff9dbb; --accent-soft: #fff0c9; }
@@ -47,6 +55,14 @@
     --pink-soft: #5a3347;
     --butter-soft: #4d4230;
     --sky: #2f4650;
+    --wash-sky: #2a444d;
+    --wash-lavender: #3a3157;
+    --wash-pink: #4a2a3a;
+    --wash-mint: #2c4034;
+    --wash-green: #2c4034;
+    --wash-butter: #4d4230;
+    --on-wash: #ffeef5;
+    --wash-muted: #d9bfd0;
   }
   [data-theme="ichigo"] { --page-bg: #4a2a3a; --accent-soft: #4d4230; }
   [data-theme="matcha"] { --page-bg: #2c4034; --accent-soft: #3a2c40; }

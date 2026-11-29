@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Money for you", robots: { index: fal
 
 export default function CollectPage() {
   return (
-    <main className="shell" style={{ ["--shell-bg" as string]: "var(--butter-soft)" }}>
+    <main className="shell" style={{ ["--shell-bg" as string]: "var(--wash-butter)" }}>
       <Collect />
     </main>
   );

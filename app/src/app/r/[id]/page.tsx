@@ -104,8 +104,8 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
   const feeCents = r.amount > 0n ? Number((BigInt(cents) * r.fee) / r.amount) : 0;
 
   return (
-    <main className="shell" style={{ ["--shell-bg" as string]: fresh ? "var(--pink-soft)" : "var(--lavender)" }}>
-      <div className="screen" style={{ ["--screen-bg" as string]: fresh ? "#ffd3e0" : "#e6deff", color: "var(--on-pastel)", alignItems: "center" }}>
+    <main className="shell" style={{ ["--shell-bg" as string]: fresh ? "var(--wash-pink)" : "var(--wash-lavender)" }}>
+      <div className="screen" style={{ ["--screen-bg" as string]: fresh ? "var(--wash-pink)" : "var(--wash-lavender)", color: "var(--on-wash)", alignItems: "center" }}>
         {fresh ? (
           <>
             <span className="strong" lang="ja" style={{ fontSize: 14, letterSpacing: 3 }}>ありがとう</span>
@@ -127,7 +127,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
 
         <section className="card bg-cream stack" style={{ width: "100%", borderRadius: 26, gap: 10, boxShadow: "0 6px 0 var(--ink)" }} aria-label="Receipt">
           <div className="row between">
-            <h2 className="display" style={{ fontSize: 17 }}>Receipt No. {raw}</h2>
+            {fresh ? <h2 className="display" style={{ fontSize: 17 }}>Receipt No. {raw}</h2> : <h1 className="display" style={{ fontSize: 17, margin: 0 }}>Receipt No. {raw}</h1>}
             <span className="pill bg-mint">on the QIE chain</span>
           </div>
           <div className="stack" style={{ gap: 7 }}>

@@ -61,11 +61,11 @@ export function AddMoney({ need, back }: { need: string | null; back: string | n
     };
   }, [account]);
 
-  if (account === undefined) return <div className="screen" style={{ ["--screen-bg" as string]: "#d6f0f7" }} aria-busy="true" />;
+  if (account === undefined) return <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-sky)" }} aria-busy="true" />;
 
   if (account === null) {
     return (
-      <div className="screen" style={{ ["--screen-bg" as string]: "#d6f0f7", color: "var(--on-pastel)", alignItems: "center", justifyContent: "center" }}>
+      <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-sky)", color: "var(--on-wash)", alignItems: "center", justifyContent: "center" }}>
         <Mochi mood="curious" size={110} />
         <h1 className="display center" style={{ fontSize: 24 }}>Sign in to see your pocket</h1>
         {error && <p role="alert" className="notice bad">{error}</p>}
@@ -82,11 +82,11 @@ export function AddMoney({ need, back }: { need: string | null; back: string | n
   const usd = (wei: bigint) => (price ? formatUsd(weiToCents(wei, price)) : `${formatQie(wei)} QIE`);
 
   return (
-    <div className="screen" style={{ ["--screen-bg" as string]: "#d6f0f7", color: "var(--on-pastel)" }}>
+    <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-sky)", color: "var(--on-wash)" }}>
       <div className="row">
         <Link href={back ?? "/app/money"} className="round-btn bg-cream" aria-label="Back"><Icon name="back" stroke={3} /></Link>
         <div className="stack" style={{ gap: 0 }}>
-          <span className="jp" lang="ja" style={{ color: "#2f5562" }}>おかねを いれる</span>
+          <span className="jp" lang="ja" style={{ color: "var(--wash-muted, #2f5562)" }}>おかねを いれる</span>
           <h1 className="display" style={{ fontSize: 23 }}>Fill your pocket</h1>
         </div>
       </div>
@@ -166,7 +166,7 @@ export function AddMoney({ need, back }: { need: string | null; back: string | n
             {needWei === null ? "Done" : enough ? "Back to pay" : "Waiting for money…"}
           </Link>
         )}
-        <p className="small center" style={{ color: "#2f5562" }}>This screen updates on its own when money lands.</p>
+        <p className="small center" style={{ color: "var(--wash-muted, #2f5562)" }}>This screen updates on its own when money lands.</p>
       </div>
     </div>
   );

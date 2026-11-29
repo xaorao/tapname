@@ -23,8 +23,8 @@ export default async function ClubPage({ params }: { params: Promise<{ name: str
   const members = (await membersOf(profile.payee)).length;
 
   return (
-    <main className="shell" style={{ ["--shell-bg" as string]: "var(--butter-soft)" }}>
-      <div className="screen bg-butter-soft" style={{ ["--screen-bg" as string]: "#fff0c9" }}>
+    <main className="shell" style={{ ["--shell-bg" as string]: "var(--wash-butter)" }}>
+      <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-butter)", color: "var(--on-wash)" }}>
         <div className="row">
           <Link href={`/${profile.slug}`} className="round-btn bg-cream" aria-label={`Back to ${who}'s page`}><Icon name="back" stroke={3} /></Link>
           <div className="stack" style={{ gap: 0, minWidth: 0 }}>

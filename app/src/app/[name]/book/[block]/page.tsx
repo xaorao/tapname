@@ -69,8 +69,8 @@ export default async function BookPage({ params, searchParams }: Props) {
   }
 
   return (
-    <main className="shell" style={{ ["--shell-bg" as string]: "#ddf2e4" }}>
-      <div className="screen bg-mint" style={{ ["--screen-bg" as string]: "#ddf2e4" }}>
+    <main className="shell" style={{ ["--shell-bg" as string]: "var(--wash-mint)" }}>
+      <div className="screen" style={{ ["--screen-bg" as string]: "var(--wash-mint)", color: "var(--on-wash)" }}>
         <div className="row">
           <Link href={`/${profile.slug}`} className="round-btn bg-cream" aria-label={`Back to ${who}'s page`}><Icon name="back" stroke={3} /></Link>
           <div className="stack" style={{ gap: 0, minWidth: 0 }}>
