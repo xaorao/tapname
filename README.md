@@ -1,33 +1,123 @@
-# Tapname
+<p align="center"><img src="docs/media/banner.png" alt="Tapname: pay anyone by name, with your face." width="100%"></p>
 
-**Pay anyone by name, with your face.** No wallet app, no seed phrase, no gas. Live on QIE mainnet.
+<h1 align="center">Tapname</h1>
 
-**[Open the app](https://tapname.vercel.app)** · **[Source](https://github.com/xaorao/tapname)** · **[For judges](JUDGE.md)** · **[Contracts and proof](https://tapname.vercel.app/proof)** · **[Honest limits](https://tapname.vercel.app/limits)**
+<p align="center"><b>Pay anyone by name, with your face.</b><br>No wallet app, no seed phrase, no gas. Live on QIE mainnet.</p>
+
+<p align="center">
+<a href="https://tapname.vercel.app"><b>Open the app</b></a> ·
+<a href="https://youtu.be/xEG3-Xf6NwI"><b>Watch the 3-minute film</b></a> ·
+<a href="JUDGE.md"><b>For judges</b></a> ·
+<a href="https://tapname.vercel.app/proof"><b>Contracts and proof</b></a> ·
+<a href="https://tapname.vercel.app/limits"><b>Honest limits</b></a>
+</p>
 
 > **The one guarantee:** money sent to a name reaches its owner in the same transaction, and nobody, including us, can hold, freeze or redirect it.
 
-![The front page](docs/screens/home.png)
+## One smile to pay
 
-## What it is
-
-Every person gets a page that shows who they are and takes money. A payer approves with Face ID or a fingerprint. The owner is paid in that same transaction, and a numbered receipt is written on the chain.
-
-- **Any `.qie` name is payable today.** Open `tapname.vercel.app/anish.qie`: the name is looked up on the chain, so it has a pay page whether or not its owner ever joined.
-- **A passkey is the account.** The device's Face ID key is the owner of an account on the chain, checked by QIE's own P-256 check. No extension, no seed phrase, and no service holding a key.
-- **We pay the gas** for passkey payments: a fraction of a cent each.
-- **QIE Wallet works too.** One readable sentence to sign in, then ordinary payments from your own wallet.
-- **Everything a person offers is a block** on their page, and every block uses the same pay screen and the same receipt.
-
-| Pay a name | Paid | Check it yourself |
-| --- | --- | --- |
-| ![Pay screen](docs/screens/pay.png) | ![Receipt](docs/screens/paid.png) | ![Proof page](docs/screens/proof.png) |
-
-## Try it in two minutes
+![Open a page, tap an amount, smile, paid](docs/media/pay.png)
 
 1. Open **https://tapname.vercel.app/momo** on your phone. It is our own demo page.
 2. Tap **$1**, then **Smile to pay**. Your phone makes a passkey; that is your account.
 3. Your new account is empty, so press **"Give me $1.10 to try it"**: a small fund we set aside sends you enough for one payment. Then pay.
 4. The receipt links to the transaction on the QIE explorer. `JUDGE.md` shows how to read it from the chain yourself.
+
+## Do not trust us. Check.
+
+![A real mainnet payment on the QIE explorer, with the fixed fee, the empty checkout and the verified contracts](docs/media/proof.png)
+
+Every payment is a public receipt. The fee is 1%, fixed in the contract. The checkout holds nothing between payments. All nine contracts are source-verified on the explorer, and none that touches a payment has an owner, a pause or an upgrade.
+
+## How it works
+
+![Your face unlocks a passkey; the passkey owns the account; the checkout pays the owner in the same transaction](docs/media/how.png)
+
+- **A passkey is the account.** The device's Face ID key is the owner of an account on the chain, checked by QIE's own P-256 check. No extension, no seed phrase, and no service holding a key.
+- **Any `.qie` name is payable today.** The name is looked up on the chain, so it has a pay page whether or not its owner ever joined.
+- **We pay the gas** for passkey payments: a fraction of a cent each. A relayer delivers what you approved and can change nothing.
+
+## Everything a person offers, on one page
+
+Every block uses the same pay screen, the same contract and the same receipt.
+
+### 1. Your page
+
+Claim a name, add blocks for what you offer (15 kinds), pick a look, share a link or QR code.
+
+**Why you can trust it:** A page can only sit at a `.qie` name its account owns on the chain.
+
+![Your page](docs/media/feature-page.png)
+
+### 2. Get support
+
+A treat jar, goals, a thank-you wall, supporter levels and streaks, a stamp card.
+
+**Why you can trust it:** Every wall entry, level and stamp comes from a payment receipt on the chain.
+
+![Get support](docs/media/feature-support.png)
+
+### 3. Sell things
+
+Files, links, licence keys, parcels, courses with lessons, discount codes, order extras, splits and affiliates.
+
+**Why you can trust it:** What you bought opens from your own receipt, checked for buyer, seller, item and price.
+
+![Sell things](docs/media/feature-selling.png)
+
+### 4. Run a club
+
+Monthly seats with limits and trials, posts for members or supporters, a board.
+
+**Why you can trust it:** Membership is read from what was paid on the chain. Nothing renews by itself.
+
+![Run a club](docs/media/feature-clubs.png)
+
+### 5. Bookings and questions
+
+Paid sessions, paid questions with a deadline, commissions in steps, session packs.
+
+**Why you can trust it:** Money waits in a contract with no owner: paid out on delivery, refunded by itself if not.
+
+![Bookings and questions](docs/media/feature-bookings.png)
+
+### 6. Events and campaigns
+
+Free and paid tickets checked at the door; all-or-nothing funding with rewards.
+
+**Why you can trust it:** A pledge can only go to the creator if the goal was reached, or back to its backer.
+
+![Events and campaigns](docs/media/feature-events.png)
+
+### 7. Money between people
+
+Pay or request by name, money links for people not here yet, shared costs, batch payouts, pay over time.
+
+**Why you can trust it:** A money link's key lives only in the link; we never hold the money.
+
+![Money between people](docs/media/feature-people.png)
+
+### 8. Any way to pay
+
+Face ID with gas on us, QIE Wallet, dollars (QUSDC) swapped inside the payment, trial money for newcomers.
+
+**Why you can trust it:** One checkout and one receipt for every way to pay.
+
+![Any way to pay](docs/media/feature-ways-to-pay.png)
+
+### 9. For developers
+
+Hosted checkout by link, a public API, signed webhooks, a one-file kit, page statistics.
+
+**Why you can trust it:** Your app confirms a payment from the chain's receipt, not from our word.
+
+![For developers](docs/media/feature-developers.png)
+
+## We attack it ourselves
+
+![The proof page tries three attacks on the live checkout; each is refused](docs/media/attacks.png)
+
+The [proof page](https://tapname.vercel.app/proof) tries three attacks on the live checkout every time it loads, and shows each one refused with a command anyone can rerun. Behind it: 125 contract tests on a fork of mainnet, 76 of 76 safeguards caught when removed, and two independent reviews before deployment.
 
 ## What is real today
 

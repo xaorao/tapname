@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "https://rhode-depending-provider-patients.trycloudflare.com/" },
-    { "source": "/:path*", "destination": "https://rhode-depending-provider-patients.trycloudflare.com/:path*" }
+    { "source": "/", "destination": "https://lime-montreal-patients-ash.trycloudflare.com/" },
+    { "source": "/:path*", "destination": "https://lime-montreal-patients-ash.trycloudflare.com/:path*" }
   ]
 }
