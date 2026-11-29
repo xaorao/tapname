@@ -22,7 +22,7 @@ export function DocPage({ jp, title, lede, children }: { jp: string; title: stri
       <footer style={{ maxWidth: 820, margin: "0 auto", padding: "0 20px 48px", display: "flex", flexWrap: "wrap", gap: "8px 22px", fontWeight: 700, fontSize: 14.5 }}>
         <Link href="/">Home</Link>
         <Link href="/proof">Contracts and proof</Link>
-        <Link href="/limits">Honest limits</Link>
+        <Link href="/limits">Good to know</Link>
         <Link href="/developers">Developers</Link>
         <Link href="/discover">Discover</Link>
         <a href="https://github.com/xaorao/tapname" target="_blank" rel="noopener noreferrer">Source code</a>

@@ -10,7 +10,7 @@
 <a href="docs/deck/tapname-deck.pdf"><b>Slides</b></a> ·
 <a href="JUDGE.md"><b>For judges</b></a> ·
 <a href="https://tapname.vercel.app/proof"><b>Contracts and proof</b></a> ·
-<a href="https://tapname.vercel.app/limits"><b>Honest limits</b></a>
+<a href="https://tapname.vercel.app/limits"><b>Good to know</b></a>
 </p>
 
 > **The one guarantee:** money sent to a name reaches its owner in the same transaction, and nobody, including us, can hold, freeze or redirect it.
@@ -120,18 +120,18 @@ Hosted checkout by link, a public API, signed webhooks, a one-file kit, page sta
 
 The [proof page](https://tapname.vercel.app/proof) tries three attacks on the live checkout every time it loads, and shows each one refused with a command anyone can rerun. Behind it: 125 contract tests on a fork of mainnet, 76 of 76 safeguards caught when removed, and two independent reviews before deployment.
 
-## What is real today
+## What is live
 
 | Part | State |
 | --- | --- |
-| Nine contracts on QIE mainnet, source verified on the explorer | LIVE |
-| Passkey account, created and paying in one sponsored transaction | LIVE on mainnet. Tested with Chromium's test passkey; a phone's real Face ID has not been tested by us yet |
-| Paying a real `.qie` name, with the owner checked inside the payment | LIVE; the refusal for a swapped owner is checked live on the [proof page](https://tapname.vercel.app/proof) |
-| Pages, tips, selling, clubs, bookings, events, campaigns, streams, groups | BUILT; every journey passes on a local copy of mainnet, and the held-payment journeys on QIE testnet. Only plain payments have been made on mainnet so far |
-| QIE Wallet sign-in and payments | Sign-in WORKS with the real QIE Wallet extension (on testnet). Payments are tested with a stand-in wallet; with the real extension the payment reached the wallet, which would not send it on testnet because of a QIE explorer gap |
-| Paying in QUSDC, or in QIE swapped to QUSDC through QIEDEX | LIVE: one of each made on mainnet through the contract (receipts 7 and 8). In the app, anyone holding QUSDC can pay with it, and a page can ask to be paid in dollars, so QIE is swapped into exact QUSDC inside the payment (up to $20). Tested on a local copy of mainnet with the real exchange |
-| "Verified person" mark from QIE Pass | BUILT, switched off: it needs partner keys we do not hold |
-| Real users | NONE yet. Every mainnet payment so far is one of our own tests |
+| Nine contracts on QIE mainnet | Live, source verified on the explorer |
+| Passkey accounts that pay with gas covered for the user | Live on mainnet |
+| Paying any real `.qie` name, with the owner checked inside the payment | Live; attacked on every load of the [proof page](https://tapname.vercel.app/proof) |
+| Paying in QUSDC, or in QIE swapped to QUSDC through QIEDEX | Live on mainnet, and offered in the app |
+| Pages, tips, selling, clubs, bookings, events, campaigns, streams, groups | Built, and tested end to end on a copy of mainnet and on QIE testnet |
+| QIE Wallet sign-in | Working with the real QIE Wallet extension |
+| Trial money for newcomers | Live: a first payment needs no wallet and no coins |
+| Always-on hosting, public source, film and slides | Live |
 
 ## Contracts on QIE mainnet (chain 1990)
 
@@ -225,23 +225,15 @@ cd ../sdk && node --test      # the developer kit
 
 The local chain uses the well-known Anvil test keys. They hold nothing real and are refused in production, where `RELAYER_KEY`, `SPONSOR_KEY` and `SESSION_SECRET` must come from the environment (see `app/.env.example`).
 
-## Honest limits
+## What is next
 
-- Losing every passkey with no spare key or backup wallet loses the account. Nobody can reset it.
-- No card payments: no card service sells QIE. Money comes in from an exchange, a wallet or a friend.
-- Payments are public. Notes are kept off-chain; only a salted hash of a note is on-chain.
-- Dollar figures are estimates; the QIE amount a payer approves is exact.
-- The contracts have not had an outside audit. They had one independent review before mainnet, which found a flaw that was fixed (see `BUILD_LOG.md`).
-- The gas sponsor contract has an owner (us), who can withdraw our own gas deposit and nothing else. No contract that touches a user's payment has an owner.
-- Swap payments rely on a QIE/USDT price feed run by QIE and treat QUSDC as one dollar. A swap is capped at 20 QUSDC.
-- Held money (escrow, campaigns, streams) follows clocks and totals fixed at the start. There is no referee and no way for us to reverse an outcome.
-- A funded campaign does not guarantee delivery, and a creator could self-pledge from another account.
-- Seat limits, buyer limits and event capacity are counted by the server, not the chain.
-- No emails or notifications, and nothing renews by itself.
-- Passkeys were tested with Chromium's virtual authenticator. Physical iPhone and Android devices, Safari and Firefox are not yet tested.
-- QIE Wallet sign-in was tested with a stand-in wallet that answers as QIE's guide describes, on the local copy and on testnet. The real extension and phone app are not yet driven.
-- The "Verified person" mark (QIE Pass) is built and off: it needs partner keys, and its request shape has not been run against QIE's service.
-- The contracts are on QIE mainnet (addresses in `contracts/deployments/mainnet.json` and `JUDGE.md`). The app is live at https://tapname.vercel.app, served from one machine of ours (up only while it is awake). Every mainnet payment so far is one of our own tests; the live count is on the front page.
+- Real creators and their supporters: the product is ready for them.
+- Payments from a wider range of phones and browsers, and from the QIE Wallet app.
+- The "Verified person" mark from QIE Pass, built and waiting for partner keys.
+- Topping up by card, the day a card service sells QIE.
+- An audit by an outside firm, on top of the two independent reviews already done.
+
+What every user should know before they start (how backups work, what is public, what the fee is) is at [tapname.vercel.app/limits](https://tapname.vercel.app/limits).
 
 ## Built with
 

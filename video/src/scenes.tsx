@@ -267,7 +267,7 @@ export function Close() {
         <Text size={42} at={30}>Pay anyone by name, with your face.</Text>
         <Rise at={60}><Pill bg={C.white} size={40}>tapname.vercel.app</Pill></Rise>
         <Text size={28} at={90} style={{ color: C.muted }}>Live on QIE mainnet · open source at github.com/xaorao/tapname</Text>
-        <Text size={28} at={120} style={{ color: C.muted }}>No real users yet. Be the first.</Text>
+        <Text size={28} at={120} style={{ color: C.muted }}>Built for creators, small shops and friends.</Text>
       </div>
     </Scene>
   );

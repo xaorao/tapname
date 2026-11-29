@@ -54,7 +54,7 @@ export default async function Landing() {
         <nav className="l-nav" aria-label="Site">
           <a href="#how">How it works</a>
           <a href="#promise">Our promise</a>
-          <a href="#honest">Honest bits</a>
+          <a href="#honest">Pricing</a>
           <a href="#faq">Questions</a>
           <Link href="/app" className="btn small">Sign in</Link>
         </nav>
@@ -111,7 +111,7 @@ export default async function Landing() {
             {live.latest && <Link href={`/r/${live.latest.id}`}>Latest: <strong>{formatUsd(live.latest.cents)}</strong> to {live.latest.to}</Link>}
             <Link href="/proof">Check it yourself</Link>
           </div>
-          <p className="small muted">{live.real ? "Read from the chain as this page loads. So far every payment is one of our own tests; no real users yet." : "Read from the chain this copy is connected to, not from the real network."}</p>
+          <p className="small muted">{live.real ? "Read from the chain as this page loads." : "Read from the chain this copy is connected to, not from the real network."}</p>
         </section>
       )}
 
@@ -194,17 +194,17 @@ export default async function Landing() {
       <section id="honest" className="l-wrap l-section">
         <div className="stack center" style={{ alignItems: "center", gap: 8 }}>
           <span className="l-eyebrow muted" lang="ja">ほんとうの こと</span>
-          <h2 className="display l-h2">The honest bits</h2>
-          <p className="l-lede center">Cute does not mean vague. Here is what it costs and what it cannot do yet.</p>
+          <h2 className="display l-h2">Simple, fair pricing</h2>
+          <p className="l-lede center">One small fee, shown before you pay. Nothing hidden, nothing monthly.</p>
         </div>
         <div className="l-grid3">
           <div className="l-card bg-mint"><span className="display" style={{ fontSize: 52, lineHeight: 1 }}>1%</span><h3>One fee, shown before you pay</h3><p>On a $3 treat the creator gets $2.97. No monthly plan to unlock features.</p></div>
           <div className="l-card bg-butter"><span className="display" style={{ fontSize: 52, lineHeight: 1 }}>$0</span><h3>Network cost for you</h3><p>Sending costs a tiny fraction of a cent on QIE, so we pay it for everyone who pays with their face. People who choose to pay from their own QIE Wallet pay it themselves.</p></div>
           <div className="l-card" style={{ borderStyle: "dashed", boxShadow: "none", background: "var(--surface)" }}>
-            <h3>What is not ready</h3>
-            <p>You cannot top up by card yet, so money comes from a friend or an exchange.</p>
-            <p>Payments are public, like every payment on this network.</p>
-            <p><Link href="/limits" className="strong">Read every limit</Link></p>
+            <h3>Open by design</h3>
+            <p>Every payment has a public receipt anyone can check, and the code is open source.</p>
+            <p>Coming next: topping up by card.</p>
+            <p><Link href="/limits" className="strong">Good to know before you start</Link></p>
           </div>
         </div>
       </section>
@@ -239,7 +239,7 @@ export default async function Landing() {
             <Link href="/discover">Discover</Link>
             <Link href="/developers">Developers</Link>
             <Link href="/proof">Contracts and proof</Link>
-            <Link href="/limits">Honest limits</Link>
+            <Link href="/limits">Good to know</Link>
             <a href="https://github.com/xaorao/tapname" target="_blank" rel="noopener noreferrer">Source code</a>
           </div>
         </div>

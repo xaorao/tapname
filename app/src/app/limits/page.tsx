@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { DocCard, DocPage } from "@/components/DocPage";
 
-export const metadata: Metadata = { title: "Honest limits" };
+export const metadata: Metadata = { title: "Good to know" };
 
 export default function Limits() {
   return (

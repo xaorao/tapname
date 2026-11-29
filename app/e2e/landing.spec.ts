@@ -45,7 +45,7 @@ test("landing: live numbers match the chain, both name boxes work, and the proof
   await shot("281-proof-attempts");
 
   // reading pages have a way back
-  await page.getByRole("link", { name: "Honest limits" }).last().click();
+  await page.getByRole("link", { name: "Good to know" }).last().click();
   await expect(page).toHaveURL(/\/limits/);
   await page.getByRole("link", { name: "Home" }).click();
   await expect(page).toHaveURL(/\/$/);
