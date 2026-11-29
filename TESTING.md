@@ -2,6 +2,20 @@
 
 Commands, results and limits, newest first. Reproducible from this repository.
 
+## Full QA run and hostile suite
+
+```sh
+cd app
+E2E_VIDEO=1 npx playwright test                                   # 104 pass, 9 skipped (live-only and real-name-owner tests)
+npx playwright test e2e/hostile.spec.ts --project=phone --project=desktop   # 18 pass
+npx playwright test e2e/audit.spec.ts                             # every screen, both themes, both sizes, 320px
+```
+
+- The hostile suite calls 34 write doors with 9 kinds of junk and no session, 13 private reads with no session, 31 public reads with nonsense, and checks a second signed-in user cannot read, change or delete the first one's page, product text or codes. Markup shows as text; `javascript:` links are refused. Face ID failing, a double tap, the relayer down, the connection lost mid-payment, two tabs and a forged session each end in a plain message with no money moved.
+- Every public route of the live site was opened at phone and desktop size in light and dark: no script errors, no failed requests, no sideways scroll, 52 links and none dead. Every command in `JUDGE.md` was run on mainnet and gave the result it states.
+- Fixed from this run: whole-screen colours that stayed bright in dark mode, three labels below contrast on those screens, and a missing heading on receipts.
+- Not covered here: a real phone's Face ID, paying journeys on the live site beyond the smoke tests, a QIE Wallet payment from the real extension, throttled networks.
+
 ## QIE Wallet sign-in and QIE Pass
 
 ```sh
