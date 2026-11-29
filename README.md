@@ -6,7 +6,7 @@
 
 <p align="center">
 <a href="https://tapname.vercel.app"><b>Open the app</b></a> ·
-<a href="https://youtu.be/xEG3-Xf6NwI"><b>Watch the 3-minute film</b></a> ·
+<a href="https://youtu.be/9oeM2WCvx7c"><b>Watch the 3-minute film</b></a> ·
 <a href="docs/deck/tapname-deck.pdf"><b>Slides</b></a> ·
 <a href="JUDGE.md"><b>For judges</b></a> ·
 <a href="https://tapname.vercel.app/proof"><b>Contracts and proof</b></a> ·
