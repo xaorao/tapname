@@ -91,6 +91,7 @@ export default async function PayPage({ params, searchParams }: Props) {
         verifiedPerson={profile.verifiedPerson}
         payee={profile.payee}
         displayName={profile.page?.displayName || profile.slug}
+        receiveQusdc={!!profile.page?.receiveQusdc}
         received={profile.received}
         title={ticket ? `Ticket: ${ticket.title}` : seat && club ? `${club.title}: ${seat.name}` : (block?.title ?? `Send ${profile.slug} money`)}
         subtitle={seat ? `${seat.perks ? `${seat.perks}. ` : ""}One month is about thirty days. Nothing renews by itself.` : undefined}

@@ -15,6 +15,7 @@ export type Page = {
   theme: Theme;
   blocks: Block[];
   showEarnings: boolean;
+  receiveQusdc: boolean;
   listed: boolean;
   autoThanks: string;
   createdAt: number;
@@ -29,6 +30,7 @@ type Row = {
   theme: string;
   blocks: string;
   show_earnings: number;
+  receive_qusdc: number;
   listed: number;
   auto_thanks: string;
   created_at: number;
@@ -45,6 +47,7 @@ function toPage(r: Row): Page {
     theme: r.theme as Theme,
     blocks: parsed.success ? parsed.data : [],
     showEarnings: r.show_earnings === 1,
+    receiveQusdc: r.receive_qusdc === 1,
     listed: r.listed !== 0,
     autoThanks: r.auto_thanks ?? "",
     createdAt: r.created_at,
@@ -118,12 +121,13 @@ export function updatePage(wallet: Address, u: Partial<PageUpdate>): Page {
     theme: u.theme ?? current.theme,
     blocks: u.blocks ?? current.blocks,
     showEarnings: u.showEarnings ?? current.showEarnings,
+    receiveQusdc: u.receiveQusdc ?? current.receiveQusdc,
     listed: u.listed ?? current.listed,
     autoThanks: u.autoThanks ?? current.autoThanks,
   };
   db()
-    .prepare("UPDATE pages SET display_name = ?, bio = ?, theme = ?, blocks = ?, show_earnings = ?, listed = ?, auto_thanks = ?, updated_at = ? WHERE wallet = ?")
-    .run(next.displayName, next.bio, next.theme, JSON.stringify(next.blocks), next.showEarnings ? 1 : 0, next.listed ? 1 : 0, next.autoThanks, now(), wallet.toLowerCase());
+    .prepare("UPDATE pages SET display_name = ?, bio = ?, theme = ?, blocks = ?, show_earnings = ?, receive_qusdc = ?, listed = ?, auto_thanks = ?, updated_at = ? WHERE wallet = ?")
+    .run(next.displayName, next.bio, next.theme, JSON.stringify(next.blocks), next.showEarnings ? 1 : 0, next.receiveQusdc ? 1 : 0, next.listed ? 1 : 0, next.autoThanks, now(), wallet.toLowerCase());
   // When each block first went public, so followers can be shown what is new.
   const seen = db().prepare("INSERT OR IGNORE INTO block_times (wallet, block_id, first_seen) VALUES (?, ?, ?)");
   for (const b of next.blocks) if (!b.hidden) seen.run(wallet.toLowerCase(), b.id, now());

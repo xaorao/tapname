@@ -4,13 +4,13 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { type Address, type Hex, encodeFunctionData, zeroAddress } from "viem";
-import { campaignsAbi, checkoutAbi, escrowAbi } from "@/lib/abi";
+import { campaignsAbi, checkoutAbi, erc20Abi, escrowAbi } from "@/lib/abi";
 import { useAccount } from "@/lib/account";
 import { publicClient } from "@/lib/chain";
 import { ADDR, CHECKOUT } from "@/lib/config";
 import { plural } from "@/lib/format";
 import { newSalt, noteHash } from "@/lib/note";
-import { passkeysSupported } from "@/lib/passkey";
+import { inAppBrowser, passkeysSupported } from "@/lib/passkey";
 import { approveWords } from "@/lib/words";
 import { type Price, centsToWei, formatQie, formatUsd, weiToCents } from "@/lib/price";
 import { SendError, sendCalls } from "@/lib/send";
@@ -60,6 +60,8 @@ type Props = {
   codeFor?: { owner: Address; blockId: string };
   /** A purchase is not a wall post: no note is asked for. */
   hideNote?: boolean;
+  /** The page asks to be paid in dollars (QUSDC): QIE is swapped inside the payment, up to the checkout's limit. */
+  receiveQusdc?: boolean;
   /** Where to come back to after adding money. Defaults to this person's pay page. */
   returnPath?: string;
   /** Extra query text carried to the receipt page, already encoded, such as where a hosted checkout returns to. */
@@ -77,7 +79,7 @@ const STAGE_LABEL: Record<Exclude<Stage, "idle">, string> = {
 
 export function PayForm(p: Props) {
   const router = useRouter();
-  const { account, signUp, signIn, signInWallet } = useAccount();
+  const { account, signUp, signIn, signInWallet, returning } = useAccount();
   const words = approveWords(account);
   const price: Price | null = useMemo(
     () => (p.price ? { usdE8: BigInt(p.price.usdE8), source: p.price.source, feedAge: p.price.feedAge } : null),
@@ -94,6 +96,16 @@ export function PayForm(p: Props) {
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(true);
   const [withBump, setWithBump] = useState(false);
+  const [token, setToken] = useState<"qie" | "qusdc">("qie");
+  const [myQusdc, setMyQusdc] = useState<bigint | null>(null);
+  const [quotes, setQuotes] = useState<{ fair: bigint; quoted: bigint }[] | null>(null);
+  useEffect(() => {
+    if (!account) return setMyQusdc(null);
+    publicClient
+      .readContract({ address: ADDR.qusdc, abi: erc20Abi, functionName: "balanceOf", args: [account.wallet] })
+      .then(setMyQusdc)
+      .catch(() => setMyQusdc(null));
+  }, [account]);
   const [paidBefore, setPaidBefore] = useState<number | null>(null);
   useEffect(() => {
     if (!account) return setPaidBefore(null);
@@ -121,7 +133,11 @@ export function PayForm(p: Props) {
     return true;
   }
 
-  useEffect(() => setSupported(passkeysSupported()), []);
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => {
+    setSupported(passkeysSupported());
+    setInApp(inAppBrowser());
+  }, []);
 
   const mainWei = price ? centsToWei(cents, price) : 0n;
   const bumpWei = price && p.bump && withBump ? centsToWei(p.bump.cents, price) : 0n;
@@ -133,8 +149,41 @@ export function PayForm(p: Props) {
   const least = Math.max(50, p.minCents ?? 50);
   const valid = !!price && cents >= (applied ? 50 : least) && cents <= 50_000;
   const busy = stage !== "idle";
+  // ── paying in dollars (QUSDC) ──
+  // Only plain payments: held payments and pledges are kept by contracts that hold QIE.
+  const plain = !p.campaign && !p.escrow;
+  const units = (c: number) => BigInt(c) * 10_000n; // QUSDC has 6 decimals: one cent is 10,000 units
+  const parts = [cents, ...(p.bump && withBump ? [p.bump.cents] : [])];
+  const totalUnits = parts.reduce((n, c) => n + units(c), 0n);
+  const canQusdc = plain && myQusdc !== null && totalUnits > 0n && myQusdc >= totalUnits;
+  const useQusdc = token === "qusdc" && canQusdc;
+  const swapWanted = plain && !!p.receiveQusdc && !useQusdc;
+  const swapFits = swapWanted && parts.every((c) => units(c) <= CHECKOUT.maxSwapQusdc);
+  const partsKey = parts.join(",");
+  useEffect(() => {
+    if (!swapFits) return setQuotes(null);
+    let alive = true;
+    const t = setTimeout(() => {
+      Promise.all(partsKey.split(",").map((c) => publicClient.readContract({ address: ADDR.checkout, abi: checkoutAbi, functionName: "swapQuote", args: [units(Number(c))] })))
+        .then((q) => alive && setQuotes(q.map(([fair, quoted]) => ({ fair, quoted }))))
+        .catch(() => alive && setQuotes(null));
+    }, 300);
+    return () => {
+      alive = false;
+      clearTimeout(t);
+    };
+  }, [swapFits, partsKey]);
+  // The checkout refuses a swap quoted more than 8% above the price feed; say so here rather than fail there.
+  const swapping = swapFits && !!quotes && quotes.length === parts.length && quotes.every((q) => q.quoted * 10_000n <= q.fair * 10_800n);
+  /** What each swap may spend: the quote plus 1% for the price moving before it lands. Unspent QIE comes back. */
+  const swapValues = swapping ? quotes!.map((q) => q.quoted + q.quoted / 100n) : [];
+  const swapCostPct = swapping ? Number((quotes!.reduce((n, q) => n + q.quoted, 0n) * 10_000n) / quotes!.reduce((n, q) => n + q.fair, 0n) - 10_000n) / 100 : 0;
+  const dollars = useQusdc || swapping;
+  const exactCents = parts.reduce((n, c) => n + c, 0);
+  const shownTotal = useQusdc ? `${(Number(totalUnits) / 1e6).toFixed(2)} QUSDC` : swapping ? `${formatQie(swapValues.reduce((n, v) => n + v, 0n))} QIE` : `${formatQie(wei)} QIE`;
+
   /** How many times a wallet will ask: once for each call. A passkey approves them all at once. */
-  const calls2 = p.escrow?.stages?.length ?? (p.bump && withBump ? 2 : 1);
+  const calls2 = p.escrow?.stages?.length ?? parts.length + (useQusdc ? 1 : 0);
 
   const pickCustom = (text: string) => {
     setCustomText(text);
@@ -143,20 +192,21 @@ export function PayForm(p: Props) {
   };
 
   // Not memoised: it must always see the latest amount, note and discount code.
-  const pay = async (how: "new" | "existing" | "wallet") => {
+  const pay = async (how: "new" | "existing" | "wallet" | "fresh") => {
       if (!price) return;
       setError(null);
       try {
         let me = account ?? null;
         if (!me) {
           setStage("account");
-          me = how === "wallet" ? await signInWallet() : how === "existing" ? await signIn() : await signUp("Tapname");
+          me = how === "wallet" ? await signInWallet() : how === "existing" ? await signIn() : await signUp("Tapname", { fresh: how === "fresh" });
         }
         // the code is tied to this buyer now, so their payment is judged against the lower price
         if (applied && !(await applyCode(true))) throw new Error("The discount code can no longer be used. The price is back to normal; check it and try again.");
         setStage("checking");
         const balance = await publicClient.getBalance({ address: me.wallet });
-        const need = p.escrow?.stages ? p.escrow.stages.reduce((n, st) => n + centsToWei(st.cents, price), 0n) : wei;
+        // In QUSDC the network fee is ours (or the wallet's own, a fraction of a cent), so no QIE is needed here.
+        const need = useQusdc ? 0n : swapping ? swapValues.reduce((n, v) => n + v, 0n) : p.escrow?.stages ? p.escrow.stages.reduce((n, st) => n + centsToWei(st.cents, price), 0n) : wei;
         if (balance < need) {
           const back = p.returnPath ?? `/${p.slug}/pay?amount=${cents}${p.blockId ? `&block=${p.blockId}` : ""}`;
           router.push(`/add-money?need=${need.toString()}&back=${encodeURIComponent(back)}`);
@@ -194,18 +244,20 @@ export function PayForm(p: Props) {
           router.push("/app/deals?opened=1");
           return;
         }
-        const data = encodeFunctionData({
-          abi: checkoutAbi,
-          functionName: "payNative",
-          args: [{ name: p.qieName ?? "", payee: p.payee, ref: p.blockRef, memoHash, affiliate: p.affiliate ?? zeroAddress }],
-        });
-        const calls = [{ target: ADDR.checkout, value: mainWei, data }];
-        if (p.bump && withBump) {
-          calls.push({
-            target: ADDR.checkout,
-            value: bumpWei,
-            data: encodeFunctionData({ abi: checkoutAbi, functionName: "payNative", args: [{ name: "", payee: p.payee, ref: p.bump.ref, memoHash: ZERO32, affiliate: zeroAddress }] }),
-          });
+        const mainArgs = { name: p.qieName ?? "", payee: p.payee, ref: p.blockRef, memoHash, affiliate: p.affiliate ?? zeroAddress };
+        const bumpArgs = p.bump ? { name: "", payee: p.payee, ref: p.bump.ref, memoHash: ZERO32, affiliate: zeroAddress } : null;
+        const each = [mainArgs, ...(p.bump && withBump && bumpArgs ? [bumpArgs] : [])];
+        let calls: { target: Address; value: bigint; data: Hex }[];
+        if (useQusdc) {
+          // One approval covers the payment and the extra; the checkout takes exactly what it pays on.
+          calls = [
+            { target: ADDR.qusdc, value: 0n, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [ADDR.checkout, totalUnits] }) },
+            ...each.map((a, i) => ({ target: ADDR.checkout, value: 0n, data: encodeFunctionData({ abi: checkoutAbi, functionName: "payQusdc", args: [a, units(parts[i])] }) })),
+          ];
+        } else if (swapping) {
+          calls = each.map((a, i) => ({ target: ADDR.checkout, value: swapValues[i], data: encodeFunctionData({ abi: checkoutAbi, functionName: "paySwap", args: [a, units(parts[i])] }) }));
+        } else {
+          calls = each.map((a, i) => ({ target: ADDR.checkout, value: i === 0 ? mainWei : bumpWei, data: encodeFunctionData({ abi: checkoutAbi, functionName: "payNative", args: [a] }) }));
         }
         const result = await sendCalls(me, calls, (s) => setStage(s));
         router.push(`/r/${result.receiptIds[0]}?new=1${p.afterQuery ? `&${p.afterQuery}` : ""}`);
@@ -330,20 +382,39 @@ export function PayForm(p: Props) {
           </section>
         )}
 
+        {canQusdc && (
+          <div className="stack" style={{ gap: 6 }} role="radiogroup" aria-label="Pay with">
+            <span className="label" style={{ paddingLeft: 6 }}>Pay with</span>
+            <div className="row" style={{ gap: 8 }}>
+              <button type="button" role="radio" aria-checked={token === "qie"} className={`btn grow ${token === "qie" ? "primary" : ""}`} onClick={() => setToken("qie")} disabled={busy}>QIE</button>
+              <button type="button" role="radio" aria-checked={token === "qusdc"} className={`btn grow ${token === "qusdc" ? "primary" : ""}`} onClick={() => setToken("qusdc")} disabled={busy} data-testid="pay-qusdc">
+                Dollars (QUSDC)
+              </button>
+            </div>
+            <span className="small muted" style={{ paddingLeft: 6 }}>You hold {formatUsd(Number(myQusdc! / 10_000n))} in QUSDC.</span>
+          </div>
+        )}
+
         <div className="card dashed stack" style={{ gap: 7, borderRadius: 18, padding: "12px 14px" }}>
-          <div className="kv"><span>{p.displayName} gets{p.escrow ? ", when paid out" : p.campaign ? ", if the goal is reached" : ""}</span><span>{formatUsd(totalCents - feeCents)}</span></div>
-          <div className="kv"><span>Tapname fee ({CHECKOUT.feeBps / 100}%)</span><span>{formatUsd(feeCents)}</span></div>
+          <div className="kv"><span>{p.displayName} gets{p.escrow ? ", when paid out" : p.campaign ? ", if the goal is reached" : ""}{dollars ? ", in QUSDC" : ""}</span><span>{dollars ? formatUsd(exactCents - Math.floor(exactCents / 100)) : formatUsd(totalCents - feeCents)}</span></div>
+          <div className="kv"><span>Tapname fee ({CHECKOUT.feeBps / 100}%)</span><span>{dollars ? formatUsd(Math.floor(exactCents / 100)) : formatUsd(feeCents)}</span></div>
           <div className="kv"><span>Network fee</span><span data-testid="network-fee">{words.wallet ? "under 1 cent, from your wallet" : "free, on us"}</span></div>
           <div className="divider" />
           <div className="kv" style={{ fontSize: 15.5 }}>
             <span className="strong">You pay</span>
-            <span className="display" data-testid="total">{price ? `${formatQie(wei)} QIE` : "…"}</span>
+            <span className="display" data-testid="total">{price ? shownTotal : "…"}</span>
           </div>
-          <p className="small muted">
-            {price
-              ? `About ${formatUsd(totalCents)}. The price of QIE moves, so the dollar figure is an estimate; the QIE amount is exact. Anyone can see this payment.`
-              : "The price of QIE could not be read just now. Please reload."}
+          <p className="small muted" data-testid="pay-explainer">
+            {!price
+              ? "The price of QIE could not be read just now. Please reload."
+              : useQusdc
+                ? `Paid in QUSDC, a dollar coin, so the amount is exact. Anyone can see this payment.`
+                : swapping
+                  ? `${p.displayName} is paid in dollars: your QIE is changed into exactly ${formatUsd(exactCents)} of QUSDC inside this payment, on QIE's own exchange, which costs about ${swapCostPct.toFixed(1)}% today. Whatever is not used comes back to you. Anyone can see this payment.`
+                  : `About ${formatUsd(totalCents)}. The price of QIE moves, so the dollar figure is an estimate; the QIE amount is exact. Anyone can see this payment.`}
           </p>
+          {swapWanted && !swapFits && <p className="small" data-testid="swap-note">{p.displayName} asks to be paid in dollars, but a payment over $20 cannot be changed into dollars in one step, so this one goes in QIE.</p>}
+          {swapFits && quotes && !swapping && <p className="small" data-testid="swap-note">{p.displayName} asks to be paid in dollars, but the exchange price is too far from the market right now, so this one goes in QIE.</p>}
           {account && (
             <Link href={`/add-money?back=${encodeURIComponent(p.returnPath ?? `/${p.slug}/pay?amount=${cents}${p.blockId ? `&block=${p.blockId}` : ""}`)}`} className="small strong" style={{ minHeight: 32, display: "inline-flex", alignItems: "center" }}>
               Pocket empty? Add money
@@ -352,6 +423,7 @@ export function PayForm(p: Props) {
         </div>
 
         {error && <p role="alert" className="notice bad">{error}</p>}
+        {!words.wallet && account?.kind !== "wallet" && inApp && <p className="notice warn" data-testid="in-app">You are in an app&apos;s own browser, where Face ID sign-in often does not work. Open this page in Safari or Chrome{"\u00a0"}(the menu usually says &ldquo;Open in browser&rdquo;).</p>}
         {!supported && !words.wallet && <p className="notice warn">This browser cannot use passkeys. Open this page in Safari, Chrome or Edge on a phone or computer with a screen lock.</p>}
 
         <div className="stack push" style={{ gap: 8 }}>
@@ -360,8 +432,11 @@ export function PayForm(p: Props) {
             {busy ? (stage === "approve" ? words.waiting : STAGE_LABEL[stage as Exclude<Stage, "idle">]) : `${words.act} ${p.campaign ? "pledge" : "pay"} ${formatUsd(totalCents)}`}
           </button>
           {account === null && !busy && <WalletButton verb={p.campaign ? "Pledge" : "Pay"} disabled={!valid} onPress={() => pay("wallet")} />}
-          {account === null && !busy && (
+          {account === null && !busy && !returning && (
             <button type="button" className="btn ghost" onClick={() => pay("existing")}>I already have an account</button>
+          )}
+          {account === null && !busy && returning && (
+            <button type="button" className="btn ghost" onClick={() => pay("fresh")}>Make a new account instead</button>
           )}
           {words.wallet && calls2 > 1 && !busy && <p className="small muted center">Your wallet will ask {calls2} times, once for each part.</p>}
           <p className="small muted center">{p.campaign ? `Held by a contract with no owner until ${p.campaign.ends}. If the goal is missed, all of it comes back to you.` : p.escrow ? `Held by a contract with no owner until then. It can only go to you or to ${p.displayName}.` : `Goes straight to ${p.displayName}. Nobody can hold or freeze it.`}</p>

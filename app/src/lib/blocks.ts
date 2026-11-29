@@ -262,6 +262,8 @@ export const pageUpdate = z.object({
   autoThanks: z.string().trim().max(200).optional(),
   /** Show the total received on the public page. Off unless the owner turns it on. */
   showEarnings: z.boolean(),
+  /** Be paid in dollars (QUSDC): payers with QIE have it swapped inside the payment, up to the checkout's limit. */
+  receiveQusdc: z.boolean().optional(),
   /** Appear in Discover. On unless the owner turns it off. Set from its own screen, so the builder never sends it. */
   listed: z.boolean().optional(),
 });

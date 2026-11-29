@@ -33,6 +33,7 @@ export default async function BuyCoursePage({ params }: { params: Promise<{ name
         qieName={profile.qieName}
         payee={profile.payee}
         displayName={profile.page?.displayName || profile.slug}
+        receiveQusdc={!!profile.page?.receiveQusdc}
         received={profile.received}
         title={b.title}
         subtitle={`${plural(b.lessons.length, "lesson")}. One payment, yours for good.`}

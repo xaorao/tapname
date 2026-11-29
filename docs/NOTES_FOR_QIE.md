@@ -16,6 +16,8 @@ Things we ran into while building on QIE, written down in case they help. Each w
 
 | What we saw | Why it matters |
 | --- | --- |
+| QIE Wallet 4.2.5 shows a testnet balance of 0 and disables Confirm for an address that holds test QIE. The testnet explorer has not indexed the address (`/api/v2/addresses/<addr>` returns `coin_balance: null` and no transactions), while every testnet RPC node returns the right balance. | Nobody can send from a new QIE Wallet address on testnet, so apps cannot be tested with the real wallet there. |
+| QIE Wallet opens its approval screen with the toolbar popup. In an automated browser it shows the request only at `popup.html#/approvals`. | Worth a line in the integration guide for teams testing with Playwright. |
 | Which testnet RPC addresses answer changes from day to day. On the day we deployed only `rpc4testnet` and `rpc5testnet` did; a day later one to five did and `rpc6testnet` did not. | An app that lists one address stops working. A status page, or a note to always configure several, would help. |
 | A testnet node answers about ten requests at once and refuses the rest with a 503 that carries no cross-origin header. | In a browser it looks like a blocked request, not a busy node. |
 | Testnet has no name registry, QUSDC, QIEDEX router or price feed. | Anything using QIE ID, QUSDC or the exchange can only be tested on mainnet or on a local copy of it. We wrote stand-ins (`contracts/src/testnet/StandIns.sol`). |

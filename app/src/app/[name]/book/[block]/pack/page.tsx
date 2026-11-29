@@ -25,6 +25,7 @@ export default async function PackPage({ params }: { params: Promise<{ name: str
         qieName={profile.qieName}
         payee={profile.payee}
         displayName={who}
+        receiveQusdc={!!profile.page?.receiveQusdc}
         received={profile.received}
         title={`${b.packSessions} sessions: ${b.title}`}
         subtitle={`${b.minutes} minutes each. You pick the times afterwards. This goes straight to ${who}; it is not held.`}

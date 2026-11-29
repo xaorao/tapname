@@ -142,6 +142,27 @@ test("a creator claims a page, is paid by a fan, and runs their account", async 
   await page.goto("/app/keys");
   await expect(page.getByText("You have only one key")).toBeVisible();
   await shot("21-keys-one");
+  // a spare on the same device would be no backup at all, so the device refuses it and says why
+  await page.getByRole("button", { name: "Add a spare passkey" }).click();
+  await expect(page.locator("p[role=alert]")).toContainText("This device already holds a passkey for this account", { timeout: 30_000 });
+  // on a second device (another phone, a laptop, a security key) it is added
+  const key = await context.newCDPSession(page);
+  await key.send("WebAuthn.enable");
+  const { authenticatorId: keyId } = await key.send("WebAuthn.addVirtualAuthenticator", {
+    options: { protocol: "ctap2", transport: "usb", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true },
+  });
+  // A real browser lets the person choose which device answers each prompt. The test browser cannot, so once the
+  // spare is on the security key the key is unplugged, before the next prompt (approving the change with the
+  // account's own passkey, which comes right after the gas sponsor answers) goes out.
+  let unplugged = false;
+  await page.route("**/api/relay/sponsor", async (route) => {
+    if (!unplugged) {
+      unplugged = true;
+      await expect.poll(async () => (await key.send("WebAuthn.getCredentials", { authenticatorId: keyId })).credentials.length, { timeout: 30_000 }).toBe(1);
+      await key.send("WebAuthn.removeVirtualAuthenticator", { authenticatorId: keyId });
+    }
+    await route.continue();
+  });
   await page.getByRole("button", { name: "Add a spare passkey" }).click();
   await expect(page.getByText("Spare passkey added.")).toBeVisible({ timeout: 60_000 });
   await expect(page.getByTestId("key")).toHaveCount(2);

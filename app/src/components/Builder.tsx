@@ -66,13 +66,13 @@ function fresh(type: BlockType): Block {
 const summary = (b: Block) =>
   b.type === "commission" ? `Commission · ${b.stages.length} steps · ${formatUsd(b.stages.reduce((n, x) => n + x.price, 0)).replace(".00", "")}` : b.type === "board" ? `Board · ${b.audience ? (b.audience.startsWith("level:") ? "supporters" : "members") : "everyone"}` : b.type === "course" ? `Course · ${formatUsd(b.price).replace(".00", "")} · ${b.lessons.length} lessons` : b.type === "campaign" ? `Campaign · ${formatUsd(b.goal).replace(".00", "")} goal` : b.type === "stamps" ? `Stamp card · ${b.need} stamps` : b.type === "event" ? `Event · ${b.price === 0 ? "free" : formatUsd(b.price).replace(".00", "")}` : b.type === "booking" ? `Booking · ${formatUsd(b.price).replace(".00", "")} · ${b.slots.length} times` : b.type === "ask" ? `Paid question · ${formatUsd(b.price).replace(".00", "")}` : b.type === "club" ? `Club · ${b.tiers.map((t) => formatUsd(t.price).replace(".00", "")).join(", ")} a month` : b.type === "post" ? (b.audience ? "Post · members only" : "Post · everyone") : b.type === "product" ? `Product · ${formatUsd(b.price).replace(".00", "")}` : b.type === "goal" ? `Goal · ${formatUsd(b.target).replace(".00", "")}` : b.type === "tips" ? `Treat jar · ${b.amounts.map((a) => formatUsd(a).replace(".00", "")).join(", ")}` : b.type === "link" ? b.url.replace(/^https?:\/\//, "") || "Link" : "Note";
 
-type Draft = { displayName: string; bio: string; theme: PageInfo["theme"]; blocks: Block[]; showEarnings: boolean };
+type Draft = { displayName: string; bio: string; theme: PageInfo["theme"]; blocks: Block[]; showEarnings: boolean; receiveQusdc: boolean };
 
 /** The page editor. Every change is saved on its own and the real page updates at once. */
 export function Builder({ account, welcome }: { account: Ready; welcome: boolean }) {
   const { setPage } = useAccount();
   const page = account.page;
-  const [draft, setDraft] = useState<Draft>({ displayName: page.displayName, bio: page.bio, theme: page.theme, blocks: page.blocks, showEarnings: page.showEarnings });
+  const [draft, setDraft] = useState<Draft>({ displayName: page.displayName, bio: page.bio, theme: page.theme, blocks: page.blocks, showEarnings: page.showEarnings, receiveQusdc: page.receiveQusdc });
   const [open, setOpen] = useState<string | null>(null);
   const [adding, setAdding] = useState(false);
   const [preview, setPreview] = useState(false);
@@ -220,6 +220,10 @@ export function Builder({ account, welcome }: { account: Ready; welcome: boolean
         <label className="row" style={{ gap: 8, minHeight: 44 }}>
           <input type="checkbox" checked={draft.showEarnings} onChange={(e) => setDraft((d) => ({ ...d, showEarnings: e.target.checked }))} style={{ width: 20, height: 20 }} />
           <span className="small" style={{ fontSize: 13 }}>Show how much I have received on my page</span>
+        </label>
+        <label className="row" style={{ gap: 8, minHeight: 44 }}>
+          <input type="checkbox" checked={draft.receiveQusdc} onChange={(e) => setDraft((d) => ({ ...d, receiveQusdc: e.target.checked }))} style={{ width: 20, height: 20 }} data-testid="receive-qusdc" />
+          <span className="small" style={{ fontSize: 13 }}>Get paid in dollars (QUSDC), so a payment keeps its value. Up to $20 a payment; above that, in QIE.</span>
         </label>
         <div className="row between">
           <span className="small" role="status" aria-live="polite" data-testid="save-status" style={{ color: "#6b4a63" }}>{status.text}</span>

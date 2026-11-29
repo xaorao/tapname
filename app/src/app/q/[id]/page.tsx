@@ -59,6 +59,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         qieName={null}
         payee={request.wallet}
         displayName={who}
+        receiveQusdc={!!page?.receiveQusdc}
         received={Number(received)}
         title={`${who} asks for ${formatUsd(request.cents).replace(".00", "")}`}
         subtitle={request.note ? `“${request.note}”` : undefined}

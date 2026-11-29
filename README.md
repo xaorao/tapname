@@ -37,8 +37,8 @@ Every person gets a page that shows who they are and takes money. A payer approv
 | Passkey account, created and paying in one sponsored transaction | LIVE on mainnet. Tested with Chromium's test passkey; a phone's real Face ID has not been tested by us yet |
 | Paying a real `.qie` name, with the owner checked inside the payment | LIVE; the refusal for a swapped owner is checked live on the [proof page](https://tapname.vercel.app/proof) |
 | Pages, tips, selling, clubs, bookings, events, campaigns, streams, groups | BUILT; every journey passes on a local copy of mainnet, and the held-payment journeys on QIE testnet. Only plain payments have been made on mainnet so far |
-| QIE Wallet sign-in and payments | BUILT; tested with a stand-in wallet that answers as QIE's guide describes, on the local copy and on testnet. The real extension has not been driven |
-| Paying in QUSDC, or in QIE swapped to QUSDC through QIEDEX | LIVE in the checkout: one of each made on mainnet (receipts 7 and 8). Not offered in the app yet |
+| QIE Wallet sign-in and payments | Sign-in WORKS with the real QIE Wallet extension (on testnet). Payments are tested with a stand-in wallet; with the real extension the payment reached the wallet, which would not send it on testnet because of a QIE explorer gap |
+| Paying in QUSDC, or in QIE swapped to QUSDC through QIEDEX | LIVE: one of each made on mainnet through the contract (receipts 7 and 8). In the app, anyone holding QUSDC can pay with it, and a page can ask to be paid in dollars, so QIE is swapped into exact QUSDC inside the payment (up to $20). Tested on a local copy of mainnet with the real exchange |
 | "Verified person" mark from QIE Pass | BUILT, switched off: it needs partner keys we do not hold |
 | Real users | NONE yet. Every mainnet payment so far is one of our own tests |
 

@@ -1,6 +1,6 @@
 {
   "rewrites": [
-    { "source": "/", "destination": "https://investor-email-huntington-blair.trycloudflare.com/" },
-    { "source": "/:path*", "destination": "https://investor-email-huntington-blair.trycloudflare.com/:path*" }
+    { "source": "/", "destination": "https://rhode-depending-provider-patients.trycloudflare.com/" },
+    { "source": "/:path*", "destination": "https://rhode-depending-provider-patients.trycloudflare.com/:path*" }
   ]
 }

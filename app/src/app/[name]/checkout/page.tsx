@@ -43,6 +43,7 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
         qieName={profile.qieName}
         payee={profile.payee}
         displayName={who}
+        receiveQusdc={!!profile.page?.receiveQusdc}
         received={profile.received}
         title={label || `Pay ${who} ${formatUsd(cents).replace(".00", "")}`}
         subtitle={`Order ${order}${back ? ` · from ${back.host}` : ""}`}

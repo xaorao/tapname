@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { type Address, type Hex, encodeFunctionData, getAddress, isAddress, pad, size, toHex } from "viem";
 import { AppShell, ScreenHeader } from "@/components/AppShell";
 import type { Account } from "@/lib/account";
@@ -25,6 +25,11 @@ function Keys({ account }: { account: Account }) {
   const [busy, setBusy] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
+  // The result of an action is shown next to the actions and scrolled into view, never left below the tab bar.
+  const notice = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (error || done) notice.current?.scrollIntoView({ block: "nearest", behavior: "smooth" });
+  }, [error, done]);
   const [backup, setBackup] = useState("");
   const [askBackup, setAskBackup] = useState(false);
 
@@ -75,7 +80,8 @@ function Keys({ account }: { account: Account }) {
 
   const addPasskey = () =>
     run("passkey", async () => {
-      const pk = await createPasskey(`${account.page?.handle ?? "Tapname"} spare`);
+      const { credentials } = await api<{ credentials: Known[] }>("/api/account/credentials");
+      const pk = await createPasskey(`${account.page?.handle ?? "Tapname"} spare`, credentials.map((c) => c.credentialId));
       const x = pad(toHex(pk.publicKey.x), { size: 32 });
       const y = pad(toHex(pk.publicKey.y), { size: 32 });
       await sendCalls(account, [{ target: account.wallet, value: 0n, data: encodeFunctionData({ abi: walletAbi, functionName: "addOwnerPublicKey", args: [x, y] }) }]);
@@ -137,6 +143,11 @@ function Keys({ account }: { account: Account }) {
         ))}
       </div>
 
+      <div ref={notice} style={{ scrollMarginTop: 16, scrollMarginBottom: 110 }}>
+        {error && <p role="alert" className="notice bad">{error}</p>}
+        {done && <p role="status" className="notice good">{done}</p>}
+      </div>
+
       <button type="button" className="btn mint dashed block" style={{ minHeight: 60 }} onClick={addPasskey} disabled={busy !== null}>
         {busy === "passkey" ? <span className="spinner" /> : <Icon name="plus" stroke={3.400} />} {busy === "passkey" ? "Adding…" : "Add a spare passkey"}
       </button>
@@ -157,9 +168,6 @@ function Keys({ account }: { account: Account }) {
       )}
 
       {account.page && <QieNameForm account={account} disabled={busy !== null} />}
-
-      {error && <p role="alert" className="notice bad">{error}</p>}
-      {done && <p role="status" className="notice good">{done}</p>}
 
       <div className="stack push" style={{ gap: 6 }}>
         <p className="small muted center">Your money lives in your own account. We cannot move it, hold it or freeze it.</p>

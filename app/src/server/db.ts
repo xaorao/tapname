@@ -430,6 +430,7 @@ const COLUMNS: [table: string, column: string, definition: string][] = [
   ["deal_notes", "file_id", "TEXT"],
   ["pages", "listed", "INTEGER NOT NULL DEFAULT 1"],
   ["pages", "auto_thanks", "TEXT NOT NULL DEFAULT ''"],
+  ["pages", "receive_qusdc", "INTEGER NOT NULL DEFAULT 0"],
   ["group_members", "nick", "TEXT NOT NULL DEFAULT ''"],
 ];
 

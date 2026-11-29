@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
 import { api, useAccount, type PageInfo } from "@/lib/account";
 import { PRODUCT } from "@/lib/config";
 import { handleProblem, normaliseHandle } from "@/lib/handle";
-import { passkeysSupported } from "@/lib/passkey";
+import { inAppBrowser, passkeysSupported, renamePasskey } from "@/lib/passkey";
 import { Icon } from "./Icon";
 import { Mochi } from "./Mochi";
 import { WalletButton } from "./WalletButton";
@@ -25,7 +25,11 @@ export function Claim({ initial }: { initial: string }) {
   const [error, setError] = useState<string | null>(null);
   const [supported, setSupported] = useState(true);
 
-  useEffect(() => setSupported(passkeysSupported()), []);
+  const [inApp, setInApp] = useState(false);
+  useEffect(() => {
+    setSupported(passkeysSupported());
+    setInApp(inAppBrowser());
+  }, []);
   // Someone who already has a page is sent to it, except while this screen is finishing a new one itself.
   const finishing = useRef(false);
   useEffect(() => {
@@ -75,9 +79,12 @@ export function Claim({ initial }: { initial: string }) {
     setError(null);
     finishing.current = true;
     try {
-      if (!account) await signUp(handle);
+      // A returning browser signs in first; if that account already has a page, it goes there instead.
+      const me = account ?? (await signUp(handle));
+      if (me.page) return router.push("/app");
       const { page } = await api<{ page: PageInfo }>("/api/pages", { method: "POST", body: JSON.stringify({ handle }) });
       setPage(page);
+      if (me.kind !== "wallet") void renamePasskey(me.credentialId, page.handle);
       router.push("/app?welcome=1");
     } catch (e) {
       finishing.current = false;
@@ -122,6 +129,7 @@ export function Claim({ initial }: { initial: string }) {
           </div>
         </div>
         {error && <p role="alert" className="notice bad">{error}</p>}
+        {inApp && <p className="notice warn" data-testid="in-app">You are in an app&apos;s own browser, where Face ID sign-in often does not work. Open this page in Safari or Chrome{"\u00a0"}(the menu usually says &ldquo;Open in browser&rdquo;).</p>}
         {!supported && <p className="notice warn">This browser cannot use passkeys. Open this page in Safari, Chrome or Edge on a device with a screen lock.</p>}
         <div className="stack push">
           <button type="button" className="btn primary big block" onClick={finish} disabled={busy || !supported}>
@@ -169,6 +177,7 @@ export function Claim({ initial }: { initial: string }) {
           {check.state === "taken" && check.reason}
           {check.state === "free" && (check.ownsName ? `You own ${handle}.qie, so your page will carry the real-name mark.` : `Your page will be at ${typeof window === "undefined" ? "" : window.location.host}/${handle}`)}
         </p>
+        {inApp && !account && <p className="notice warn" data-testid="in-app">You are in an app&apos;s own browser, where Face ID sign-in often does not work. Open this page in Safari or Chrome{"\u00a0"}(the menu usually says &ldquo;Open in browser&rdquo;).</p>}
         {check.state === "taken" && check.reason?.includes("real name owned by someone else") && !account && (
           <p className="small" style={{ paddingLeft: 6 }}>Is it yours? Press Continue with QIE Wallet below, in the browser that holds the wallet owning it.</p>
         )}

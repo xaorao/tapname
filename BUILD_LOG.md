@@ -4,6 +4,34 @@ The running record of what was done, with evidence. Newest entry first. Each ent
 
 ---
 
+## Paying in dollars, and one account per person
+
+Both asked for by Prateek. Plans in `docs/decisions/04-qusdc-in-the-app.md` and `05-one-account-per-person.md`, written first.
+
+- **Dollars (QUSDC) in the app.** No contract change: the checkout, the relayer's rules and the receipts already handled QUSDC.
+  - A payer who holds enough QUSDC sees "Pay with: QIE / Dollars (QUSDC)". One passkey approval covers the approval of the token and the payment; a wallet confirms twice. The network fee is ours.
+  - A page can turn on "Get paid in dollars". Payers who pay with QIE then have it swapped into exactly the price in QUSDC inside the payment, on QIE's exchange, with the cost shown first (about 1% today); unspent QIE comes back. Over $20, or when the exchange is more than 8% from the feed, the screen says so and the payment goes in QIE.
+  - Plain payments only: tips, products, courses, session packs, money requests, clubs and tickets. Bookings, paid questions, commissions and campaigns stay in QIE because their contracts hold QIE.
+  - Tested on a local copy of mainnet with the real exchange (`e2e/qusdc.spec.ts`): a dollar page paid $3 by a QIE holder receives exactly 2.97 QUSDC; a QUSDC holder pays $1 in one approval and spends no QIE; $25 to a dollar page goes in QIE with the reason; someone without QUSDC is not offered it.
+- **One account per person.** A browser that has had an account here now signs in when a signed-out action is pressed, instead of making a second account. If no passkey answers, the message says so, and the same button pressed again makes a new account; the pay screen also offers "Make a new account instead". Claiming a name while signed out signs in first and goes to the existing page. A passkey is renamed after the page when the browser supports it. Tested in `e2e/one-account.spec.ts`.
+- **Also fixed:** the keys screen showed its messages far below the buttons, out of view; they are now next to the buttons and scrolled into view. The creator journey now checks that a spare passkey on the same device is refused and one on a second device (a security key) is added.
+
+## The real QIE Wallet extension, and passkeys on real devices (checked from the code)
+
+Asked for by Prateek.
+
+- **Real QIE Wallet extension (4.2.5, the listing QIE's own site links to, `oljchdcgmibnjbbopolafbjncfhdacjb`), on testnet with a throwaway wallet holding only test QIE.** VERIFIED in a real browser:
+  - It announces itself as `me.qiewallet` and sets `window.qie`, and says it is MetaMask, as QIE's guide says.
+  - Connect: the wallet shows our site, the account and what the site may do; approved.
+  - Network: with test networks hidden it refuses to switch (error 4902) and our app shows the right advice; once they are switched on it reports chain 1983.
+  - **Sign-in works end to end:** the wallet shows our readable sentence (site, address, "This costs nothing and moves no money", chain 1983, one-time code, two-minute expiry), signs it, our server checks it, and the account and its page come back.
+  - Claiming a page with the wallet account works.
+  - **Payment reached the wallet correctly** (0.0002 test QIE to our testnet checkout, labelled "Test network mode") **but could not be sent:** the wallet shows a balance of 0 and disables Confirm, because QIE's testnet explorer has not indexed this address, although every RPC node reports 0.05 test QIE. A QIE-side gap, written up in `docs/NOTES_FOR_QIE.md`. Tried: refreshing the wallet, waiting two minutes, a plain self-send. Not tried: mainnet, which would need a wallet holding real money.
+- **Passkeys on real devices**, from an independent review of the code against the WebAuthn spec, Apple, Google, WebKit and Chromium sources (no real device was used):
+  - Fine, with evidence: high-s signatures are normalised (190 of 400 real P-256 signatures were high-s; all verified after); clientDataJSON as Safari and Chrome produce it; Face ID, Touch ID and Android flags; synced passkeys and sign-in from another device; the site name `tapname.vercel.app`.
+  - Fixed: passkeys are now made for one fixed site name on the public build, and refused elsewhere with "open the page at …" (the tunnel address used to make passkeys that could never be used again); a passkey whose registration did not arrive is kept and used on the next try instead of leaving a dead passkey on the device; a spare passkey is refused by the keychain that already holds the account's passkey, so it really is a backup; separate, accurate messages for a closed prompt, an unsupported device (some Windows PCs cannot make P-256 keys), a duplicate and a wrong site; a warning inside Instagram-style in-app browsers, where Apple and Android do not let passkeys work; registration refused from other sites. Tested in `e2e/passkey-edges.spec.ts`.
+  - Not changed, written down: on iOS before 17.4 Safari needed the passkey prompt to follow the tap closely, and our pay flow does network work first; Apple removed that rule in iOS 17.4. A desktop signed in with an iPhone's passkey scans a QR code for each payment, as Apple's design requires. Two signed-out actions can make a second account instead of signing in.
+
 ## Always-on hosting, trial money, QUSDC and swap payments on mainnet, public repository
 
 All four asked for by Prateek.

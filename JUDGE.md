@@ -92,14 +92,14 @@ script/mutate.sh    # removes each safeguard in turn; a test must fail for every
 | The P-256 check at `0x100` | Lets a passkey own an account directly, with no key held by any service. | Live |
 | QIE price oracle | Every dollar figure, and the bound on every swap. | Live |
 | QIE Wallet | A second way in: one readable message tied to this site, this chain, a one-time code and a two-minute life. | Built; tested with a stand-in wallet, not the real extension |
-| QUSDC and QIEDEX | Pay in QUSDC, or pay in QIE swapped to QUSDC inside the same payment. | Live on mainnet: [swap payment](https://mainnet.qie.digital/tx/0x1a7dc3f07a39128c7f6310bc026c8bc1f53f4119a3672694eb07f1caedb8c1e4) (receipt 7), [QUSDC payment](https://mainnet.qie.digital/tx/0xbb8ed409568af30d653474ad3ab6195ee65e2f9eaca0502da1f76f08fc70710b) (receipt 8). Made through the contract; the app does not offer it yet |
+| QUSDC and QIEDEX | Pay in QUSDC, or pay in QIE swapped to QUSDC inside the same payment. A page can ask to be paid in dollars. | Live on mainnet: [swap payment](https://mainnet.qie.digital/tx/0x1a7dc3f07a39128c7f6310bc026c8bc1f53f4119a3672694eb07f1caedb8c1e4) (receipt 7), [QUSDC payment](https://mainnet.qie.digital/tx/0xbb8ed409568af30d653474ad3ab6195ee65e2f9eaca0502da1f76f08fc70710b) (receipt 8). Made through the contract; both are now offered in the app |
 | QIE Pass | A "Verified person" mark from one yes-or-no call. | Built, switched off: needs partner keys |
 
 ## What is not proven
 
 - No real users. Every payment on mainnet so far is one of our own tests.
-- Every passkey test used Chromium's test passkey. We have not yet paid with a real phone's Face ID.
-- The real QIE Wallet extension has not been driven.
+- Every passkey test used Chromium's test passkey. We have not yet paid with a real phone's Face ID. The code was reviewed against the WebAuthn spec and Apple's, Google's and WebKit's documentation for real devices; what that found and what was changed is in `BUILD_LOG.md`.
+- The real QIE Wallet extension was driven on testnet: connect, sign-in and claiming a page work; the payment reached the wallet but the wallet would not send it, because QIE's testnet explorer had not indexed the test address (details in `docs/NOTES_FOR_QIE.md`). Not tried on mainnet.
 - On mainnet: plain payments, a QUSDC payment (receipt 8) and a payment swapped from QIE to QUSDC through QIEDEX (receipt 7). Escrow, campaigns and streams run the same verified code and pass on QIE testnet and on a local copy of mainnet, but have not been used on mainnet.
 - The live app runs on one machine of ours behind that address, not on a hosting service. It restarts by itself if it stops; if it does not answer, that machine is off.
 - No outside audit.
