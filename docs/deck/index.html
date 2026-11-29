@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>Tapname pitch deck</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mochiy+Pop+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+* { box-sizing: border-box; margin: 0; }
+html { background: #3B2A3A; }
+body { display: flex; flex-direction: column; align-items: center; gap: 24px; padding: 24px 0; }
+section { width: 1920px; height: 1080px; flex-shrink: 0; overflow: hidden; zoom: var(--fit, 1); }
+.arrow { font-size: 44px; font-weight: 900; }
+table { width: 100%; border-collapse: collapse; }
+th, td { text-align: left; padding: 0.35em 0.6em; border-bottom: 2px solid rgba(59,42,58,0.25); vertical-align: top; }
+th { font-weight: 900; }
+@media print { @page { size: 1920px 1080px; margin: 0; } html { background: none; } body { display: block; padding: 0; } section { zoom: 1; break-after: page; } .in { animation: none; } }
+/* Tapname: the product's own colours and type, so the deck looks like the app. */
+section {
+  --paper: #FFF6EC;
+  --ink: #3B2A3A;
+  --muted: #6B4A63;
+  --pink: #FF9DBB;
+  --pink-soft: #FFD3E0;
+  --mint: #BFEBD9;
+  --lavender: #D9CCFF;
+  --butter: #FFE8A3;
+  --sky: #D6F0F7;
+  --white: #FFFDFA;
+  padding: 128px;
+  background: #FFF6EC;
+  color: #3B2A3A;
+  font-family: 'Zen Maru Gothic', Verdana, sans-serif;
+  display: flex;
+  flex-direction: column;
+  gap: 36px;
+}
+section.pink { background: #FFD3E0; }
+section.lavender { background: #D9CCFF; }
+section.butter { background: #FFE8A3; }
+section.mint { background: #BFEBD9; }
+
+h1, h2, h3 { font-family: 'Mochiy Pop One', 'Trebuchet MS', sans-serif; font-weight: 400; color: #3B2A3A; }
+h1 { font-size: 112px; line-height: 1.1; }
+h2 { font-size: 64px; line-height: 1.15; }
+h3 { font-size: 36px; line-height: 1.2; }
+p { font-size: 32px; line-height: 1.4; font-weight: 700; }
+
+.eyebrow { align-self: flex-start; font-size: 26px; font-weight: 900; background: #FFE8A3; border: 3px solid #3B2A3A; border-radius: 40px; padding: 8px 26px; }
+.eyebrow.mint { background: #BFEBD9; }
+.eyebrow.white { background: #FFFDFA; }
+.eyebrow.lav { background: #D9CCFF; }
+.lede { font-size: 36px; line-height: 1.4; font-weight: 700; }
+.small { font-size: 26px; line-height: 1.4; font-weight: 700; color: #6B4A63; }
+.note { font-size: 24px; line-height: 1.4; font-weight: 700; color: #6B4A63; }
+
+.row { display: flex; flex-direction: row; gap: 32px; }
+.col { display: flex; flex-direction: column; gap: 24px; }
+.grow { flex: 1; }
+.center { align-items: center; }
+.spacer { flex: 1; }
+
+.card { background: #FFFDFA; border: 4px solid #3B2A3A; border-radius: 32px; box-shadow: 0 8px 0 #3B2A3A; padding: 28px 32px; display: flex; flex-direction: column; gap: 10px; }
+.card.butter { background: #FFE8A3; }
+.card.mint { background: #BFEBD9; }
+.card.lav { background: #D9CCFF; }
+.card.pink { background: #FFD3E0; }
+.card.sky { background: #D6F0F7; }
+.card .body { font-size: 26px; line-height: 1.4; font-weight: 700; }
+.card .big { font-family: 'Mochiy Pop One', 'Trebuchet MS', sans-serif; font-size: 68px; line-height: 1.1; }
+
+.phone { border: 6px solid #3B2A3A; border-radius: 44px; box-shadow: 0 10px 0 #3B2A3A; background: #FFF6EC; }
+.shot { border: 4px solid #3B2A3A; border-radius: 26px; box-shadow: 0 6px 0 #3B2A3A; background: #FFFDFA; }
+
+.tick { font-size: 30px; line-height: 1.35; font-weight: 900; }
+.tag { align-self: flex-start; font-size: 24px; font-weight: 900; border: 3px solid #3B2A3A; border-radius: 30px; padding: 4px 18px; background: #BFEBD9; }
+.tag.built { background: #FFE8A3; }
+.tag.off { background: #FFD3E0; }
+
+table { font-size: 27px; color: #3B2A3A; font-family: 'Zen Maru Gothic', Verdana, sans-serif; }
+
+/* A feature slide: what you can do and why to trust it on the left, two real screens on the right. */
+section.feat { padding: 92px 108px; gap: 0; flex-direction: row; align-items: center; }
+.feat .left { width: 900px; display: flex; flex-direction: column; gap: 22px; }
+.feat .right { flex: 1; display: flex; flex-direction: row; gap: 34px; justify-content: flex-end; }
+.feat .screen { display: flex; flex-direction: column; gap: 14px; align-items: center; width: 344px; }
+.feat .screen img { width: 344px; height: 668px; object-fit: cover; }
+.feat .cap { font-size: 24px; line-height: 1.3; font-weight: 900; text-align: center; }
+.feat ul { font-size: 29px; line-height: 1.35; font-weight: 700; margin: 0; padding-left: 34px; }
+.feat li { margin-top: 8px; margin-bottom: 8px; }
+.trust { background: #FFFDFA; border: 4px solid #3B2A3A; border-radius: 28px; box-shadow: 0 7px 0 #3B2A3A; padding: 20px 26px; display: flex; flex-direction: column; gap: 6px; }
+.trust .label { font-size: 24px; font-weight: 900; color: #6B4A63; }
+.trust .rule { font-size: 28px; line-height: 1.35; font-weight: 900; }
+
+/* The product map. */
+.map { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 22px; }
+.map .card { padding: 20px 26px; gap: 6px; }
+.map .card h3 { font-size: 32px; }
+.map .card .body { font-size: 25px; }
+
+/* Arrival: each block rises in turn; the plain rule is the finished look. */
+@keyframes rise { from { opacity: 0; transform: translateY(26px); } }
+.in { animation: rise 420ms ease-out both; animation-delay: calc(var(--i) * 110ms); }
+
+</style></head><body>
+<section id="cover" class="pink" data-transition="fade">
+<div class="row center" style="gap:72px; flex:1;">
+<div class="col grow" style="gap:30px;">
+<p class="eyebrow white in" style="--i:0">QIE Hackathon 3.0 · Consumer Apps &amp; Social</p>
+<h1 class="in" style="--i:1">Pay anyone by name, with your face.</h1>
+<p class="lede in" style="--i:2">Tapname: no wallet app, no seed phrase, no gas. Live on QIE mainnet.</p>
+<div class="col in" style="--i:3; gap:6px;">
+<p class="small">App: tapname.vercel.app</p>
+<p class="small">Film: youtu.be/xEG3-Xf6NwI</p>
+<p class="small">Source: github.com/xaorao/tapname</p>
+</div>
+</div>
+<img class="phone in" style="--i:2; width:372px; height:720px; object-fit:cover;" src="img/img-page.png" alt="A Tapname page for Momo, with buttons to send one, three or five dollars.">
+</div>
+
+</section>
+
+<section id="problem" data-transition="fade">
+<p class="eyebrow in" style="--i:0">The problem</p>
+<h2 class="in" style="--i:1">Paying with crypto still starts with three chores.</h2>
+<div class="row" style="margin-top:12px;">
+<div class="card butter grow in" style="--i:2">
+<h3>Install a wallet app</h3>
+<p class="body">A stranger to crypto has to download and learn a new app before sending one dollar.</p>
+</div>
+<div class="card lav grow in" style="--i:3">
+<h3>Write down 12 secret words</h3>
+<p class="body">Lose the paper and the money is gone. Most people stop here.</p>
+</div>
+<div class="card mint grow in" style="--i:4">
+<h3>Buy gas first</h3>
+<p class="body">You need the network’s own coin before you can move anything at all.</p>
+</div>
+</div>
+<div class="spacer"></div>
+<p class="lede in" style="--i:5">So creators, small shops and friends keep using banks and card apps, which can take up to 30 percent and can freeze a payout.</p>
+
+</section>
+
+<section id="answer" class="pink" data-transition="fade">
+<div class="row center" style="gap:64px; flex:1;">
+<div class="col grow" style="gap:26px;">
+<p class="eyebrow white in" style="--i:0">The answer</p>
+<h2 class="in" style="--i:1">Open a name. Smile. Paid.</h2>
+<div class="card in" style="--i:2"><h3>1. Open someone’s page</h3><p class="body">A name is all you need. Any existing .qie name already has one.</p></div>
+<div class="card in" style="--i:3"><h3>2. Tap an amount and smile</h3><p class="body">Face ID makes your account in the browser. Nothing to install or write down.</p></div>
+<div class="card in" style="--i:4"><h3>3. Done</h3><p class="body">The owner is paid in the same step. We pay the gas. Newcomers get $1.10 to try it.</p></div>
+</div>
+<img class="phone in" style="--i:2; width:340px; height:660px; object-fit:cover;" src="img/img-pay.png" alt="The pay screen: send Momo a treat, one dollar selected, with the fee and the exact amount shown.">
+<img class="phone in" style="--i:4; width:340px; height:660px; object-fit:cover;" src="img/img-paid.png" alt="The receipt screen: Paid, with receipt number 9 and a link to the QIE explorer.">
+</div>
+
+</section>
+
+<section id="guarantee" class="lavender" data-transition="fade">
+<p class="eyebrow white in" style="--i:0">The one guarantee</p>
+<h1 class="in" style="--i:1; font-size:88px;">Money sent to a name reaches its owner in the same transaction.</h1>
+<p class="lede in" style="--i:2">Nobody can hold it, freeze it or redirect it. That includes us.</p>
+<div class="spacer"></div>
+<div class="row">
+<div class="card grow in" style="--i:3"><h3>No balance with us</h3><p class="body">There is no “withdraw” button, because there is nothing to withdraw.</p></div>
+<div class="card grow in" style="--i:4"><h3>No off switch</h3><p class="body">The payment contracts have no owner, no pause and no upgrade.</p></div>
+<div class="card grow in" style="--i:5"><h3>A name cannot be swapped</h3><p class="body">The contract looks the name up again inside the payment and stops if its owner changed.</p></div>
+</div>
+
+</section>
+
+<section id="proof" data-transition="fade">
+<p class="eyebrow mint in" style="--i:0">Live proof</p>
+<h2 class="in" style="--i:1">Do not trust us. Check the explorer.</h2>
+<div class="row" style="gap:40px; flex:1;">
+<div class="col" style="gap:12px;">
+<img class="shot in" style="--i:2; width:960px; height:540px; object-fit:contain;" src="img/img-explorer.png" alt="The QIE explorer showing a successful transaction, confirmed within 3.6 seconds, with a fee of 0.002115 QIE.">
+<p class="note in" style="--i:3">A real mainnet payment: a new passkey account paid a page; our relayer paid $0.00036 of gas.</p>
+</div>
+<div class="col grow" style="gap:18px;">
+<div class="card mint in" style="--i:3; padding:18px 28px;"><p class="big">1%</p><p class="body">one fee, fixed forever in the contract</p></div>
+<div class="card butter in" style="--i:4; padding:18px 28px;"><p class="big">0 QIE</p><p class="body">held by our checkout after every payment</p></div>
+<div class="card lav in" style="--i:5; padding:18px 28px;"><p class="big">9 of 9</p><p class="body">contracts source-verified, none with an owner over payments</p></div>
+</div>
+</div>
+
+</section>
+
+<section id="product" class="butter" data-transition="fade" style="padding:96px 110px; gap:24px;">
+<p class="eyebrow white in" style="--i:0">The full product</p>
+<h2 class="in" style="--i:1">One page for everything a person offers.</h2>
+<p class="lede in" style="--i:2; font-size:30px;">Nine areas, one kernel: every block uses the same pay screen, the same contract and the same receipt.</p>
+<div class="map in" style="--i:3">
+<div class="card"><h3>1. Your page</h3><p class="body">Builder, 15 block kinds, themes, QR</p></div>
+<div class="card"><h3>2. Get support</h3><p class="body">Tips, goals, wall, levels, stamp card</p></div>
+<div class="card"><h3>3. Sell things</h3><p class="body">Files, keys, courses, codes, splits</p></div>
+<div class="card"><h3>4. Run a club</h3><p class="body">Seats, members-only posts, a board</p></div>
+<div class="card"><h3>5. Bookings</h3><p class="body">Sessions, paid questions, commissions</p></div>
+<div class="card"><h3>6. Events</h3><p class="body">Tickets, check-in, funding campaigns</p></div>
+<div class="card"><h3>7. Between people</h3><p class="body">Requests, money links, groups, payouts</p></div>
+<div class="card"><h3>8. Ways to pay</h3><p class="body">Face ID, QIE Wallet, dollars, trial money</p></div>
+<div class="card"><h3>9. Developers</h3><p class="body">Checkout link, API, webhooks, kit</p></div>
+</div>
+
+</section>
+
+<section id="f-page" class="feat" data-transition="fade">
+<div class="left">
+<p class="eyebrow in" style="--i:0">1 of 9 · Your page</p>
+<h2 class="in" style="--i:1">A page of your own in under a minute.</h2>
+<ul class="in" style="--i:2">
+<li>Claim a name and lock it with Face ID</li>
+<li>Add blocks for anything you offer: 15 kinds</li>
+<li>Reorder, hide, preview, then share a link or QR code</li>
+<li>Four themes; no logo of ours forced on your page</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">A page can only sit at a .qie name its account owns on the chain, so nobody can pose as a real name.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s01.png" alt="The page builder with a name, a line about you and a list of blocks."><p class="cap">The builder</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s02.png" alt="Choosing a look for the page from four themes."><p class="cap">Pick a look</p></div>
+</div>
+
+</section>
+
+<section id="f-support" class="feat pink" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">2 of 9 · Get support</p>
+<h2 class="in" style="--i:1">Tips that feel like a thank-you.</h2>
+<ul class="in" style="--i:2">
+<li>A treat jar with your own amounts and words</li>
+<li>Goals with a bar that fills as people give</li>
+<li>A thank-you wall, with public or private notes</li>
+<li>Supporter levels, monthly streaks and a stamp card</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">Every wall entry, level and stamp comes from a payment receipt on the chain. None of it can be typed in.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s03.png" alt="A page with a treat jar and a goal for a new drawing tablet."><p class="cap">Treat jar and a goal</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s04.png" alt="A thank-you wall listing supporters and their notes."><p class="cap">The thank-you wall</p></div>
+</div>
+
+</section>
+
+<section id="f-sell" class="feat mint" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">3 of 9 · Sell things</p>
+<h2 class="in" style="--i:1">A shop with no shop fees.</h2>
+<ul class="in" style="--i:2">
+<li>Files, links, licence keys and parcels</li>
+<li>Courses with lessons, unlocked in order</li>
+<li>Discount codes, order extras, pay what you want</li>
+<li>Splits and affiliates, paid inside the same payment</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">What you bought opens from your own receipt on the chain, checked for buyer, seller, item and price.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s05.png" alt="A page listing products for sale with prices."><p class="cap">Products on a page</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s06.png" alt="A bought product, unlocked, with its download."><p class="cap">Unlocked after paying</p></div>
+</div>
+
+</section>
+
+<section id="f-club" class="feat lavender" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">4 of 9 · Run a club</p>
+<h2 class="in" style="--i:1">Memberships without the lock-in.</h2>
+<ul class="in" style="--i:2">
+<li>Monthly seats with a price, perks and a seat limit</li>
+<li>Free trials, and several months paid at once</li>
+<li>Posts for members only, or for any supporter</li>
+<li>A board where your people talk to each other</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">Membership is read from what was paid on the chain. Nothing renews by itself, so nobody is charged by surprise.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s07.png" alt="A page offering club seats at two prices."><p class="cap">Seats on a page</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s08.png" alt="A member reading a members-only post."><p class="cap">A member reads a post</p></div>
+</div>
+
+</section>
+
+<section id="f-book" class="feat" data-transition="fade">
+<div class="left">
+<p class="eyebrow in" style="--i:0">5 of 9 · Bookings and questions</p>
+<h2 class="in" style="--i:1">Paid up front, safe for both sides.</h2>
+<ul class="in" style="--i:2">
+<li>Paid sessions: pick a day and time, pay, booked</li>
+<li>Paid questions with a deadline to answer</li>
+<li>Commissions paid step by step</li>
+<li>Session packs that count down as you book</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">The money waits in a contract with no owner. Paid out on delivery; refunded by itself if the seller does not deliver. No referee, not even us.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s09.png" alt="Choosing a time for a paid session."><p class="cap">Pick a time</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s10.png" alt="A payment held until the session, with its terms."><p class="cap">Held until delivered</p></div>
+</div>
+
+</section>
+
+<section id="f-event" class="feat butter" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">6 of 9 · Events and campaigns</p>
+<h2 class="in" style="--i:1">Tickets and all-or-nothing funding.</h2>
+<ul class="in" style="--i:2">
+<li>Free and paid tickets, with a capacity</li>
+<li>A code on the ticket, checked at the door</li>
+<li>Campaigns with a goal, an end time and rewards</li>
+<li>Miss the goal and every backer is refunded</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">A pledge can only go to the creator if the goal was reached, or back to the backer who made it. The total and the clock decide.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s11.png" alt="An event page with tickets."><p class="cap">An event with tickets</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s12.png" alt="A campaign that reached its goal and paid the creator."><p class="cap">A funded campaign</p></div>
+</div>
+
+</section>
+
+<section id="f-people" class="feat pink" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">7 of 9 · Money between people</p>
+<h2 class="in" style="--i:1">Everyday money, by name.</h2>
+<ul class="in" style="--i:2">
+<li>Pay or request by name, in dollars you can read</li>
+<li>Money links for people who have not joined yet</li>
+<li>Shared costs, settled with real payments</li>
+<li>Pay many people at once, or pay over time</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">A money link’s key lives only inside the link. We never hold the money and never see the key.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s13.png" alt="The send screen: pay a name, make a link, or ask for money."><p class="cap">Pay, link or request</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s14.png" alt="A group of friends whose shared costs are all settled."><p class="cap">A group, all square</p></div>
+</div>
+
+</section>
+
+<section id="f-pay" class="feat mint" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">8 of 9 · Ways to pay</p>
+<h2 class="in" style="--i:1">Pay how you like. Same receipt.</h2>
+<ul class="in" style="--i:2">
+<li>Face ID: nothing to install, and we pay the gas</li>
+<li>QIE Wallet: sign one plain sentence, pay from your own wallet</li>
+<li>Dollars: pay in QUSDC, or be paid in it, swapped inside the payment</li>
+<li>Trial money: $1.10 for a newcomer’s first payment</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">The exact amount is shown before you approve, in the coin that moves. One checkout and one receipt for every way.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s15.png" alt="Paying from QIE Wallet, with the network fee shown as coming from the wallet."><p class="cap">With QIE Wallet</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s16.png" alt="Choosing to pay with dollars, QUSDC."><p class="cap">In dollars (QUSDC)</p></div>
+</div>
+
+</section>
+
+<section id="f-dev" class="feat lavender" data-transition="fade">
+<div class="left">
+<p class="eyebrow white in" style="--i:0">9 of 9 · For developers</p>
+<h2 class="in" style="--i:1">Take payments by name in any app.</h2>
+<ul class="in" style="--i:2">
+<li>A hosted checkout: one link with a price and an order id</li>
+<li>A public API for names, receipts and payments</li>
+<li>Signed webhooks when you are paid</li>
+<li>A one-file kit with no dependencies, plus page statistics</li>
+</ul>
+<div class="trust in" style="--i:3"><p class="label">Why you can trust it</p><p class="rule">Your app confirms a payment from the receipt on the chain, not from our word. If we vanish, the receipts remain.</p></div>
+</div>
+<div class="right">
+<div class="screen in" style="--i:2"><img class="phone" src="img/img2-s17.png" alt="A hosted checkout for an order from another shop."><p class="cap">Hosted checkout</p></div>
+<div class="screen in" style="--i:3"><img class="phone" src="img/img2-s18.png" alt="Statistics for a page: views, clicks and money received."><p class="cap">Page statistics</p></div>
+</div>
+
+</section>
+
+<section id="how" data-transition="fade">
+<p class="eyebrow lav in" style="--i:0">How it works</p>
+<h2 class="in" style="--i:1">One step from your face to their pocket.</h2>
+<div class="row center" style="gap:14px; margin-top:16px;">
+<div class="card pink grow in" style="--i:2; height:300px;"><h3>Your face</h3><p class="body">Face ID makes a passkey that never leaves your device.</p></div>
+<p class="arrow">→</p>
+<div class="card butter grow in" style="--i:3; height:300px;"><h3>Your account</h3><p class="body">The passkey is the owner, checked on the chain by QIE’s own P-256 check.</p></div>
+<p class="arrow">→</p>
+<div class="card mint grow in" style="--i:4; height:300px;"><h3>Checkout</h3><p class="body">Looks the name up again, takes 1%, and keeps nothing.</p></div>
+<p class="arrow">→</p>
+<div class="card lav grow in" style="--i:5; height:300px;"><h3>The owner</h3><p class="body">Paid in the same transaction, with a numbered receipt.</p></div>
+</div>
+<div class="spacer"></div>
+<p class="lede in" style="--i:6">A relayer pays the gas. It can only deliver what you approved: any change breaks your signature.</p>
+
+</section>
+
+<section id="qie" class="mint" data-transition="fade" style="gap:28px;">
+<p class="eyebrow white in" style="--i:0">Built on QIE</p>
+<h2 class="in" style="--i:1">QIE’s own pieces, used together.</h2>
+<table class="in" style="--i:2">
+<tr><th style="width:24%;">QIE piece</th><th style="width:56%;">What we use it for</th><th style="width:20%;">State</th></tr>
+<tr><td>QIE ID (.qie names)</td><td>Any existing name is payable at once; the owner is checked inside the payment</td><td>Live</td></tr>
+<tr><td>P-256 check</td><td>Lets a Face ID passkey own an account directly</td><td>Live</td></tr>
+<tr><td>QIE price oracle</td><td>Every dollar figure, and the bound on swaps</td><td>Live</td></tr>
+<tr><td>QUSDC</td><td>Pay in dollars, or be paid in dollars</td><td>Live</td></tr>
+<tr><td>QIEDEX</td><td>QIE swapped into exact QUSDC inside one payment</td><td>Live</td></tr>
+<tr><td>QIE Wallet</td><td>A second way in: sign one plain sentence, pay from your own wallet</td><td>Sign-in works with the real extension</td></tr>
+<tr><td>QIE Pass</td><td>A “Verified person” mark from one yes-or-no check</td><td>Built; waiting for partner keys</td></tr>
+</table>
+
+</section>
+
+<section id="quality" class="butter" data-transition="fade">
+<div class="row" style="gap:56px; flex:1;">
+<div class="col grow" style="gap:22px;">
+<p class="eyebrow white in" style="--i:0">Technical quality</p>
+<h2 class="in" style="--i:1">We attack it ourselves, in public.</h2>
+<p class="lede in" style="--i:2; font-size:30px;">The proof page tries three attacks on the live checkout every time it loads. All three are refused.</p>
+<div class="row in" style="--i:3; gap:18px;">
+<div class="card grow" style="padding:18px 22px;"><p class="big" style="font-size:54px;">125</p><p class="body">contract tests on a copy of mainnet</p></div>
+<div class="card grow" style="padding:18px 22px;"><p class="big" style="font-size:54px;">76 of 76</p><p class="body">safeguards caught when removed</p></div>
+<div class="card grow" style="padding:18px 22px;"><p class="big" style="font-size:54px;">2</p><p class="body">independent reviews before launch</p></div>
+</div>
+<p class="small in" style="--i:4; color:#3B2A3A;">The reviews found a real flaw before mainnet: a hostile receiver could block a refund. Fixed, with a test the old code fails.</p>
+</div>
+<img class="phone in" style="--i:2; width:372px; height:720px; object-fit:cover;" src="img/img-attacks.png" alt="The proof page listing attacks on the checkout, each marked refused, with the command to repeat it.">
+</div>
+
+</section>
+
+<section id="business" class="lavender" data-transition="fade">
+<p class="eyebrow white in" style="--i:0">The business</p>
+<h2 class="in" style="--i:1">1% inside every payment. Nothing else.</h2>
+<div class="row" style="margin-top:8px;">
+<div class="card grow in" style="--i:2"><h3>Simple to run</h3><p class="body">The fee is taken inside the payment. No balances to hold, no payouts to send, no card network.</p></div>
+<div class="card grow in" style="--i:3"><h3>Cheap to serve</h3><p class="body">Paying a user’s gas costs us about $0.0004 a payment, measured on mainnet.</p></div>
+<div class="card grow in" style="--i:4"><h3>Fair to creators</h3><p class="body">On a $3 tip the creator keeps $2.97. No monthly plan to unlock features.</p></div>
+</div>
+<div class="spacer"></div>
+<h3 class="in" style="--i:5">Who it is for</h3>
+<div class="row in" style="--i:6; gap:18px;">
+<p class="tag">Creators and streamers</p>
+<p class="tag built">Small shops and cafes</p>
+<p class="tag off">Teachers and coaches</p>
+<p class="tag" style="background:#D6F0F7;">Friends splitting costs</p>
+<p class="tag built">Apps that take payments</p>
+</div>
+
+</section>
+
+<section id="real" data-transition="fade" style="gap:26px;">
+<p class="eyebrow in" style="--i:0">Honest status</p>
+<h2 class="in" style="--i:1">What is real today, and what is not.</h2>
+<table class="in" style="--i:2">
+<tr><th style="width:44%;">Part</th><th style="width:56%;">State</th></tr>
+<tr><td>Nine contracts on QIE mainnet</td><td>Live, source verified</td></tr>
+<tr><td>Passkey payments with gas paid for the user</td><td>Live on mainnet; tested with a test passkey, not yet a real phone</td></tr>
+<tr><td>Paying any .qie name</td><td>Live; the owner check is attacked on every load of the proof page</td></tr>
+<tr><td>QUSDC and swap payments</td><td>Live: one of each on mainnet</td></tr>
+<tr><td>Pages, selling, clubs, bookings, events, groups</td><td>Built; every journey passes on a copy of mainnet</td></tr>
+<tr><td>QIE Wallet</td><td>Sign-in works with the real extension; payments tested with a stand-in</td></tr>
+<tr><td>Real users</td><td>None yet. Every payment so far is our own test</td></tr>
+<tr><td>Outside audit</td><td>None. Two independent reviews instead</td></tr>
+</table>
+
+</section>
+
+<section id="ask" class="pink" data-transition="fade">
+<div class="row center" style="gap:72px; flex:1;">
+<div class="col grow" style="gap:26px;">
+<p class="eyebrow white in" style="--i:0">The vision</p>
+<h1 class="in" style="--i:1; font-size:84px;">Every .qie name becomes a place to be paid.</h1>
+<p class="lede in" style="--i:2">A tip jar, a shop, a club, a paycheque: one name, one link, one smile.</p>
+<div class="card in" style="--i:3">
+<h3>Try it in three minutes</h3>
+<p class="body">Scan the code, tap $1, smile. New accounts get $1.10 to try it, so you need no wallet and no coins.</p>
+</div>
+<p class="small in" style="--i:4">tapname.vercel.app · youtu.be/xEG3-Xf6NwI · github.com/xaorao/tapname</p>
+</div>
+<div class="col center in" style="--i:3; gap:16px;">
+<img class="shot" style="width:400px; height:400px; object-fit:contain;" src="img/img-qr.png" alt="QR code for tapname.vercel.app/momo, the demo page.">
+<p class="small" style="color:#3B2A3A;">tapname.vercel.app/momo</p>
+</div>
+</div>
+
+</section>
+
+
+<script>const fit=()=>document.body.style.setProperty("--fit",Math.min(1,(innerWidth-32)/1920));fit();addEventListener("resize",fit);</script>
+</body></html>
