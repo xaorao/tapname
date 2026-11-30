@@ -192,44 +192,54 @@ if (stage === "ask") {
 if (stage === "hire") {
   const f = await person(FAN, { size: "desktop", theme: "dark" });
   await passkey(f);
-  const p = f.page;
-  await step(f, L, "the fan pays both commission steps up front; both wait in escrow", async () => {
-    await p.goto(`${BASE}/${handle}/hire/${st.hire}`);
-    const terms = (await p.locator("main").innerText()).replace(/\n+/g, " · ");
-    const field = p.getByLabel(/What you need|Your brief|Your message|brief/i).first();
-    if (await field.count()) await field.fill("QA-BRIEF a sleepy orange cat, square.");
+  const fw = await f.page.goto(`${BASE}/`).then(() => f.page.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet));
+  await step(f, L, "the fan describes the piece and pays both steps up front; each waits in escrow", async () => {
+    await f.page.goto(`${BASE}/${handle}/hire/${st.hire}`);
+    await f.page.getByLabel("What would you like made?").fill("QA-BRIEF a sleepy orange cat, square");
     const e0 = await escrowHeld();
-    await p.getByRole("button", { name: /Smile to pay \$1\.00/ }).click();
-    await p.waitForURL(/\/app\/deals/, { timeout: 120_000 });
-    await p.getByTestId("deal").first().waitFor({ timeout: 60_000 });
-    await p.waitForTimeout(3000);
+    await f.page.getByRole("button", { name: "Smile to pay $1.00" }).click();
+    await f.page.waitForURL(/\/app\/deals/, { timeout: 120_000 });
+    await f.page.getByTestId("deal").filter({ hasText: "step 2 of 2" }).first().waitFor({ timeout: 60_000 });
     const held = (await escrowHeld()) - e0;
-    st.heldHire = held.toString();
-    return held > 0n ? { note: `escrow +${qie(held)} QIE | ${terms.slice(0, 220)}` } : { ok: false, note: "escrow unchanged" };
+    st.heldHire = held.toString(); save();
+    return held > 0n ? { note: `escrow +${qie(held)} QIE in two deals` } : { ok: false, note: "escrow unchanged" };
   });
-  save();
   await f.ctx.close();
   const c = await creatorPage();
-  await step(c, L, "the creator delivers step 1", async () => {
+  await step(c, L, "the creator reads the brief and delivers step 1", async () => {
     await c.page.goto(`${BASE}/app/deals`);
-    await c.page.getByLabel("Your answer").or(c.page.getByLabel(/delivery|Deliver/i)).first().fill("QA-STEP1 sketch attached in words: round cat, closed eyes.");
-    await c.page.getByRole("button", { name: /Send|Deliver/ }).first().click();
-    await c.page.waitForTimeout(4000);
-    return { note: (await c.page.locator("main").innerText()).replace(/\n+/g, " · ").slice(0, 300) };
+    const s1 = c.page.getByTestId("deal").filter({ hasText: "step 1 of 2" }).filter({ hasText: "QA-BRIEF" }).first();
+    await s1.waitFor({ timeout: 60_000 });
+    await s1.getByLabel("Your answer").fill("QA-STEP1 the sketch: a round cat, eyes closed");
+    await s1.getByRole("button", { name: "Send answer" }).click();
+    await c.page.getByText("Sent. You are paid when they open it.").first().waitFor({ timeout: 30_000 });
+    return { note: "delivered" };
   });
   await c.ctx.close();
   const g = await person(FAN, { size: "desktop", theme: "dark" });
   await passkey(g);
-  await step(g, L, "the fan releases step 1 only; step 2 stays held", async () => {
+  await step(g, L, "the fan releases step 1 and reads it; step 2 stays held", async () => {
     await g.page.goto(`${BASE}/app/deals`);
-    const c0 = await bal(creator), e0 = await escrowHeld();
-    await g.page.getByRole("button", { name: /Release \$0\.50/ }).first().click();
-    await g.page.waitForTimeout(15_000);
-    const paid = (await bal(creator)) - c0, left = await escrowHeld();
-    return paid > 0n && e0 - left > 0n && e0 - left < BigInt(st.heldHire) ? { note: `creator +${qie(paid)}; escrow still holds step 2 (${qie(BigInt(st.heldHire) - (e0 - left))} of this order)` } : { ok: false, note: `creator +${paid}; escrow −${e0 - left}` };
+    const m1 = g.page.getByTestId("deal").filter({ hasText: "step 1 of 2" }).filter({ hasText: /Release \$0\.50/ }).first();
+    const c0 = await bal(creator);
+    await m1.getByRole("button", { name: /Release \$0\.50 and read it/ }).click();
+    await g.page.getByTestId("answer").getByText(/QA-STEP1/).first().waitFor({ timeout: 120_000 });
+    const paid = (await bal(creator)) - c0;
+    return paid > 0n ? { note: `creator +${qie(paid)} QIE for step 1` } : { ok: false, note: "creator not paid" };
   });
-  await matrix(g, L, "/app/deals", "commission-step1");
   await g.ctx.close();
+  const c2 = await creatorPage();
+  await step(c2, L, "the creator cannot do step 2 and refunds it; it goes back to the fan whole", async () => {
+    const f0 = await bal(fw);
+    await c2.page.goto(`${BASE}/app/deals`);
+    const s2 = c2.page.getByTestId("deal").filter({ hasText: "step 2 of 2" }).filter({ hasText: "QA-BRIEF" }).first();
+    await s2.getByRole("button", { name: "Decline and refund" }).click();
+    await s2.getByText(/refunded/).waitFor({ timeout: 120_000 });
+    const back = (await bal(fw)) - f0;
+    return back * 2n === BigInt(st.heldHire) ? { note: `fan +${qie(back)} QIE, exactly step 2` } : { ok: false, note: `back ${back}, held ${st.heldHire}` };
+  });
+  await matrix(c2, L, "/app/deals", "commission-seller");
+  await c2.ctx.close();
 }
 
 if (stage === "collect") {
@@ -273,4 +283,24 @@ if (stage === "decline") {
     return back === held ? { note: `fan +${qie(back)} QIE, exactly what was held` } : { ok: false, note: `fan +${back}, held ${held}` };
   });
   await c.ctx.close();
+}
+
+if (stage === "hire2") {
+  const f = await person(FAN, { size: "desktop", theme: "dark" });
+  await passkey(f);
+  await f.page.goto(`${BASE}/`);
+  const fw = await f.page.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet);
+  await f.ctx.close();
+  const c2 = await creatorPage();
+  await step(c2, L, "the creator cannot do step 2 and refunds it; it goes back to the fan whole", async () => {
+    const f0 = await bal(fw);
+    await c2.page.goto(`${BASE}/app/deals`);
+    const s2 = c2.page.getByTestId("deal").filter({ hasText: "step 2 of 2" }).filter({ hasText: "held in escrow" }).first();
+    await s2.getByRole("button", { name: "Decline and refund" }).click();
+    await c2.page.getByTestId("deal").filter({ hasText: "step 2 of 2" }).first().getByText(/refunded/).waitFor({ timeout: 120_000 });
+    const back = (await bal(fw)) - f0;
+    return back * 2n === BigInt(st.heldHire) ? { note: `fan +${qie(back)} QIE, exactly step 2` } : { ok: false, note: `back ${back}, held ${st.heldHire}` };
+  });
+  await matrix(c2, L, "/app/deals", "commission-seller");
+  await c2.ctx.close();
 }

@@ -56,6 +56,18 @@ export type DealView = {
   file: { name: string; size: number } | null;
 };
 
+/** The brief written with another deal opened in the same payment, by the same buyer, to the same seller. */
+function sharedBrief(d: DealRow): string {
+  if (!d.tx_hash) return "";
+  const r = db()
+    .prepare(
+      `SELECT n.question FROM deals o JOIN deal_notes n ON n.deal_id = o.id
+       WHERE o.tx_hash = ? AND o.buyer = ? AND o.seller = ? AND o.id != ? AND n.question != '' ORDER BY o.id LIMIT 1`,
+    )
+    .get(d.tx_hash, d.buyer, d.seller, d.id) as { question: string } | undefined;
+  return r?.question ?? "";
+}
+
 function view(d: DealRow, side: "buyer" | "seller"): DealView {
   const note = db().prepare("SELECT question, answer, answered_at, file_id FROM deal_notes WHERE deal_id = ?").get(d.id) as { question: string; answer: string; answered_at: number; file_id: string | null } | undefined;
   const canSee = !!note && note.answered_at > 0 && (side === "seller" || d.state === "released");
@@ -73,7 +85,8 @@ function view(d: DealRow, side: "buyer" | "seller"): DealView {
     releaseAt: d.release_at,
     expiresAt: d.expires_at,
     receiptId: d.receipt_id,
-    question: note?.question ?? "",
+    // the steps of one commission are opened together; the brief is written once and belongs to every step
+    question: note?.question || sharedBrief(d),
     // The answer is the thing being paid for: the seller always sees their own; the buyer, only after paying out.
     answer: answered && (side === "seller" || d.state === "released") ? note!.answer : null,
     answered,

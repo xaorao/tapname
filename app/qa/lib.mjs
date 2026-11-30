@@ -90,7 +90,7 @@ const SIZES = {
 };
 
 /** One person: a visible browser window with its own profile, at one size and theme. */
-export async function person(name, { size = "phone", theme = "light", video = true } = {}) {
+export async function person(name, { size = "phone", theme = "light", video = true, extension = null } = {}) {
   const dir = `${PROFILES}/${name}-${size}`;
   const { defaultBrowserType, ...dev } = SIZES[size];
   void defaultBrowserType;
@@ -99,7 +99,8 @@ export async function person(name, { size = "phone", theme = "light", video = tr
     ...dev,
     colorScheme: theme,
     recordVideo: video ? { dir: `${EV}/videos/${name}`, size: dev.viewport } : undefined,
-    args: ["--window-position=40,40"],
+    // the real QIE Wallet extension, loaded only into the profile that tests it
+    args: ["--window-position=40,40", ...(extension ? [`--disable-extensions-except=${extension}`, `--load-extension=${extension}`] : [])],
   });
   const who = { name, size, theme, ctx, problems: [], n: 0, allow: [] };
   const page = ctx.pages()[0] ?? (await ctx.newPage());

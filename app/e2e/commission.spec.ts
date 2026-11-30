@@ -58,7 +58,8 @@ test("a commission in steps: each step is held on its own, released on delivery,
   // the seller reads the brief, delivers step 1, and declines step 2
   await page.goto("/app/deals");
   await expect(page.getByTestId("deal")).toHaveCount(2);
-  await expect(page.getByText("My cat Mochi, sleeping in a box")).toBeVisible();
+  // the brief is on both steps, so the seller has it when doing the second
+  await expect(page.getByTestId("deal").filter({ hasText: "My cat Mochi, sleeping in a box" })).toHaveCount(2);
   const step1 = page.getByTestId("deal").filter({ hasText: "step 1 of 2" });
   await step1.getByLabel("Your answer").fill("SKETCH-DELIVERED here is the sketch");
   await step1.getByRole("button", { name: "Send answer" }).click();
