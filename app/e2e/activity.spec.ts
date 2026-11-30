@@ -38,7 +38,7 @@ test("activity: a payment and a plain send show for the payer and for the receiv
 
   // B sees who it came from and exactly how much, without reloading
   await b.goto("/app/money");
-  const bRow = b.getByTestId("activity-row").filter({ hasText: `From ${a.slice(0, 6)}` });
+  const bRow = b.getByTestId("activity-row").filter({ hasText: new RegExp(`From ${a.slice(0, 6)}`, "i") });
   await expect(bRow).toHaveCount(1, { timeout: 30_000 });
   await expect(bRow).toHaveAttribute("data-direction", "in");
   await expect(bRow.getByTestId("activity-amount")).toHaveText(new RegExp(`^\\+${shown(got).source}`));
@@ -46,7 +46,7 @@ test("activity: a payment and a plain send show for the payer and for the receiv
   // A sees the send and the payment, newest first
   await page.goto("/app/activity");
   const rows = page.getByTestId("activity-row");
-  await expect(rows.first()).toContainText(`Sent to ${bWallet.slice(0, 6)}`, { timeout: 30_000 });
+  await expect(rows.first()).toContainText(new RegExp(`Sent to ${bWallet.slice(0, 6)}`, "i"), { timeout: 30_000 });
   await expect(rows.first()).toHaveAttribute("data-direction", "out");
   await expect(rows.filter({ hasText: "Paid anish" })).toHaveCount(1);
   await expect(rows.filter({ hasText: "Paid anish" })).toHaveAttribute("href", /^\/r\/\d+$/);

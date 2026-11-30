@@ -13,14 +13,15 @@ export type ActivityRow = {
   token: string;
   amount: string;
   cents: number | null;
-  kind: "payment" | "held" | "back" | "pledge" | "stream" | "trial" | "transfer";
+  kind: "payment" | "released" | "held" | "back" | "pledge" | "stream" | "trial" | "transfer";
   title: string;
   note?: string;
   href: string;
+  fromHeld?: boolean;
 };
 
 const TINT: Record<ActivityRow["kind"], string> = {
-  payment: "bg-mint", held: "bg-butter", back: "bg-butter", pledge: "bg-lavender", stream: "bg-lavender", trial: "bg-pink-soft", transfer: "bg-cream",
+  payment: "bg-mint", released: "bg-cream", held: "bg-butter", back: "bg-butter", pledge: "bg-lavender", stream: "bg-lavender", trial: "bg-pink-soft", transfer: "bg-cream",
 };
 
 const amountText = (r: ActivityRow) =>
@@ -37,12 +38,12 @@ function Line({ r }: { r: ActivityRow }) {
       <span className="stack grow" style={{ gap: 0, minWidth: 0 }}>
         <span className="strong" style={{ fontSize: 14, overflowWrap: "anywhere" }}>{r.title}</span>
         <span className="small muted" style={{ fontSize: 12, overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-          {r.note ? `“${r.note}” · ` : ""}{timeAgo(r.time)}
+          {r.note ? `“${r.note}” · ` : ""}{r.fromHeld ? "already held, not taken again · " : ""}{timeAgo(r.time)}
         </span>
       </span>
       <span className="stack" style={{ gap: 0, alignItems: "flex-end", flexShrink: 0 }}>
         <span className="strong" style={{ fontSize: 14 }} data-testid="activity-amount">
-          {r.direction === "in" ? "+" : "−"}{amountText(r)}
+          {r.fromHeld ? "" : r.direction === "in" ? "+" : "−"}{amountText(r)}
         </span>
         {r.cents !== null && r.token === "QIE" && <span className="small muted" style={{ fontSize: 11.5 }}>about {formatUsd(r.cents)}</span>}
       </span>

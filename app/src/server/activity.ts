@@ -117,7 +117,7 @@ export function syncMoves(): Promise<void> {
   return running;
 }
 
-export type ActivityKind = "payment" | "held" | "back" | "pledge" | "stream" | "trial" | "transfer";
+export type ActivityKind = "payment" | "released" | "held" | "back" | "pledge" | "stream" | "trial" | "transfer";
 export type ActivityRow = {
   tx: string;
   time: number;
@@ -132,10 +132,12 @@ export type ActivityRow = {
   title: string;
   note?: string;
   href: string;
+  /** Money that had already left the account (held, pledged or streamed) reaching its owner: the balance does not move. */
+  fromHeld?: boolean;
 };
 
 type MoveRow = { tx_hash: string; idx: number; sender: string; receiver: string; token: string; amount: string; time: number };
-type Receipt = { id: number; payer: string; payee: string; token: string; amount: string; fee: string; usd_cents: number; tx_hash: string; time: number };
+type Receipt = { id: number; source: string; payer: string; payee: string; token: string; amount: string; fee: string; usd_cents: number; tx_hash: string; time: number };
 
 const OURS: Record<string, { out: string; in: string; kind: ActivityKind; href: string }> = {
   [ADDR.escrow.toLowerCase()]: { out: "Put in a locked box", in: "Came back from a locked box", kind: "held", href: "/app/deals" },
@@ -158,7 +160,7 @@ export async function activityOf(wallet: Address, opts: { before?: number; limit
     )
     .all(me, me, before, limit * 8) as MoveRow[];
   const receipts = d
-    .prepare("SELECT id, payer, payee, token, amount, fee, usd_cents, tx_hash, time FROM receipts WHERE (payer = ? OR payee = ?) AND time < ? ORDER BY time DESC LIMIT ?")
+    .prepare("SELECT id, source, payer, payee, token, amount, fee, usd_cents, tx_hash, time FROM receipts WHERE (payer = ? OR payee = ?) AND time < ? ORDER BY time DESC LIMIT ?")
     .all(me, me, before, limit * 2) as Receipt[];
   const noteOf = d.prepare("SELECT body FROM notes WHERE receipt_id = ? AND hidden = 0 AND private = 0");
   const key = env.floatKey();
@@ -183,6 +185,16 @@ export async function activityOf(wallet: Address, opts: { before?: number; limit
     const mine = byTx.get(tx) ?? [];
     for (const r of list) {
       const out = r.payer === me;
+      // A receipt written by the escrow, campaign or streams contract pays the owner from money the payer had already
+      // put there. The payer's balance moved when it went in, so this line says where it went and moves nothing.
+      if (out && r.source !== ADDR.checkout.toLowerCase()) {
+        const where = r.source === ADDR.escrow.toLowerCase() ? "from a locked box" : r.source === ADDR.campaigns.toLowerCase() ? "from your pledge" : "over time";
+        rows.push({
+          tx, time: r.time, direction: "out", token: tokenName(r.token), amount: r.amount, cents: r.usd_cents, kind: "released",
+          title: `Paid ${labelFor(r.payee)} ${where}`, href: `/r/${r.id}`, fromHeld: true,
+        });
+        continue;
+      }
       const spent = new Map<string, bigint>();
       if (out) for (const m of mine) if (m.sender === me) spent.set(m.token, (spent.get(m.token) ?? 0n) + BigInt(m.amount));
       const [token, amount] = out && spent.size ? [...spent.entries()][0] : [r.token, out ? BigInt(r.amount) : BigInt(r.amount) - BigInt(r.fee)];
@@ -219,7 +231,7 @@ export async function activityOf(wallet: Address, opts: { before?: number; limit
       rows.push({
         tx, time: list[0].time, direction, token: tokenName(token), amount: amount.toString(), cents: centsFor(token, amount),
         kind: ours ? ours.kind : isFloat ? "trial" : "transfer",
-        title: ours ? (direction === "out" ? ours.out : ours.in) : isFloat ? "Trial money from Tapname" : direction === "out" ? `Sent to ${labelFor(who)}` : `From ${labelFor(who)}`,
+        title: ours ? (direction === "out" ? ours.out : ours.in) : isFloat ? (direction === "in" ? "Trial money from Tapname" : "Sent to Tapname's trial fund") : direction === "out" ? `Sent to ${labelFor(who)}` : `From ${labelFor(who)}`,
         href: ours?.href || `${CHAIN.explorer}/tx/${tx}`,
       });
     }
