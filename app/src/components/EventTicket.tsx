@@ -64,7 +64,7 @@ export function EventTicket({ owner, slug, blockId, price, place, past }: { owne
       )}
 
       {reply?.ticket ? (
-        <section className="card bg-mint stack push" style={{ borderRadius: 26, gap: 10, alignItems: "center" }} aria-label="Your ticket" data-testid="ticket">
+        <section className="card bg-mint stack" style={{ borderRadius: 26, gap: 10, alignItems: "center" }} aria-label="Your ticket" data-testid="ticket">
           <span className="display" style={{ fontSize: 17 }}>You are going!</span>
           {qr && <div role="img" aria-label="Your ticket code, to show at the door" style={{ width: 190, height: 190, background: "#fff", border: "var(--line)", borderRadius: 18, overflow: "hidden" }} dangerouslySetInnerHTML={{ __html: qr }} />}
           <span className="small">Show this at the door. It works once.</span>
