@@ -117,6 +117,18 @@ test("goals, private notes, requests and alerts work between a creator and a fan
   await stranger.goto(link2);
   await expect(stranger.getByRole("heading", { name: "This request was cancelled" })).toBeVisible();
 
+  // the person asked can say no, and the asker sees it
+  await page.getByRole("button", { name: "5", exact: true }).click();
+  await page.getByRole("button", { name: "Ask for $5" }).click();
+  const link3 = `http://${(await page.getByTestId("request-link").first().textContent())!}`;
+  await stranger.goto(link3);
+  await stranger.getByRole("button", { name: "I will not pay this" }).click();
+  await stranger.getByRole("button", { name: "Decline", exact: true }).click();
+  await expect(stranger.getByRole("heading", { name: "This request was declined" })).toBeVisible({ timeout: 20_000 });
+  await page.reload();
+  await page.getByRole("button", { name: "Request", exact: true }).click();
+  await expect(page.getByTestId("request").first()).toContainText("declined");
+
   // ── the fan, who has no page, can still open the keypad and pay the same person again in one tap ──
   await fan.goto("/send");
   await fan.getByRole("button", { name: handle, exact: true }).click();

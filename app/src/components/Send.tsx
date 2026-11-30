@@ -21,7 +21,7 @@ import { Icon } from "./Icon";
 const ZERO32 = ("0x" + "00".repeat(32)) as Hex;
 const KEYS = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ".", "0", "del"] as const;
 
-type Asked = { id: string; cents: number; note: string; status: "open" | "paid" | "cancelled"; receiptId: number | null };
+type Asked = { id: string; cents: number; note: string; status: "open" | "paid" | "cancelled" | "declined"; receiptId: number | null };
 
 type Target =
   | { state: "empty" | "looking" | "unknown" }

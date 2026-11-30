@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Mochi } from "@/components/Mochi";
 import { PayForm } from "@/components/PayForm";
+import { DeclineRequest } from "@/components/DeclineRequest";
 import { requestRef } from "@/lib/blocks";
 import { formatUsd, getPrice } from "@/lib/price";
 import { syncReceipts } from "@/server/indexer";
@@ -32,7 +33,9 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
       <main className="shell">
         <div className="screen" style={{ alignItems: "center", justifyContent: "center", textAlign: "center" }}>
           <Mochi mood={request.status === "paid" ? "joy" : "sleepy"} size={120} />
-          <h1 className="display" style={{ fontSize: 26 }}>{request.status === "paid" ? "This request was paid" : "This request was cancelled"}</h1>
+          <h1 className="display" style={{ fontSize: 26 }}>
+            {request.status === "paid" ? "This request was paid" : request.status === "declined" ? "This request was declined" : "This request was cancelled"}
+          </h1>
           <p style={{ fontWeight: 700 }}>{who} asked for {formatUsd(request.cents)}{request.note ? ` for “${request.note}”` : ""}.</p>
           {request.status === "paid" && request.receiptId && <Link href={`/r/${request.receiptId}`} className="btn primary block">See the receipt</Link>}
           {slug && <Link href={`/${slug}`} className="btn ghost">Visit {who}</Link>}
@@ -70,6 +73,7 @@ export default async function RequestPage({ params }: { params: Promise<{ id: st
         price={price}
         returnPath={`/q/${request.id}`}
       />
+      <DeclineRequest id={request.id} who={who} />
     </main>
   );
 }

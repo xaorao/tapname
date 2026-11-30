@@ -9,7 +9,7 @@ export type MoneyRequest = {
   wallet: Address;
   cents: number;
   note: string;
-  status: "open" | "paid" | "cancelled";
+  status: "open" | "paid" | "cancelled" | "declined";
   receiptId: number | null;
   createdAt: number;
 };
@@ -44,6 +44,15 @@ export function requestById(id: string): MoneyRequest | null {
 
 export function requestsOf(wallet: Address, limit = 20): MoneyRequest[] {
   return (db().prepare("SELECT * FROM requests WHERE wallet = ? ORDER BY created_at DESC LIMIT ?").all(wallet.toLowerCase(), limit) as Row[]).map(toRequest);
+}
+
+/**
+ * The person asked says no. Anyone holding the link may, as anyone holding it may pay it: the link is the request.
+ * The asker sees it as declined; a payment that still lands afterwards marks it paid.
+ */
+export function declineRequest(id: string) {
+  const r = db().prepare("UPDATE requests SET status = 'declined' WHERE id = ? AND status = 'open'").run(id);
+  if (r.changes !== 1) throw new HttpError("This request is no longer open.", 409);
 }
 
 export function cancelRequest(wallet: Address, id: string) {

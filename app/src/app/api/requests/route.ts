@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { handle, HttpError } from "@/server/http";
 import { syncReceipts } from "@/server/indexer";
-import { cancelRequest, createRequest, requestsOf } from "@/server/requests";
+import { cancelRequest, createRequest, declineRequest, requestsOf } from "@/server/requests";
 import { requireSession } from "@/server/session";
 
 export const runtime = "nodejs";
@@ -19,8 +19,16 @@ const body = z.object({ cents: z.number().int().min(50).max(50_000), note: z.str
 
 export async function POST(req: Request) {
   return handle(async () => {
+    const raw = await req.json().catch(() => null);
+    // the person asked, saying no: they hold the link and need no account
+    if (raw && typeof raw === "object" && (raw as { action?: unknown }).action === "decline") {
+      const id = String((raw as { id?: unknown }).id ?? "");
+      if (!/^[a-z0-9]{10}$/.test(id)) throw new HttpError("No such request.", 404);
+      declineRequest(id);
+      return { ok: true };
+    }
     const s = await requireSession();
-    const b = body.safeParse(await req.json().catch(() => null));
+    const b = body.safeParse(raw);
     if (!b.success) throw new HttpError("Ask for between $0.50 and $500.");
     return { request: createRequest(s.wallet, b.data.cents, b.data.note) };
   });

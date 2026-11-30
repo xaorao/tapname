@@ -101,7 +101,7 @@ async function run() {
   const ensureNote = d.prepare("INSERT OR IGNORE INTO notes (receipt_id, memo_hash, body, created_at) VALUES (?, ?, '', ?)");
   const setThanks = d.prepare("UPDATE notes SET reply = ? WHERE receipt_id = ? AND reply = ''");
   const dropPending = d.prepare("DELETE FROM pending_notes WHERE memo_hash = ?");
-  const payRequest = d.prepare("UPDATE requests SET status = 'paid', receipt_id = ? WHERE id = ? AND status = 'open' AND wallet = ?");
+  const payRequest = d.prepare("UPDATE requests SET status = 'paid', receipt_id = ? WHERE id = ? AND status IN ('open', 'declined') AND wallet = ?");
   const saveCursor = d.prepare("INSERT INTO kv (k, v) VALUES ('indexer.block', ?) ON CONFLICT(k) DO UPDATE SET v = excluded.v");
 
   while (from <= head) {
