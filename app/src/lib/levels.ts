@@ -29,7 +29,8 @@ export function standing(cents: number): Standing {
   const next = LEVELS.find((l) => !reached(cents, l)) ?? null;
   return {
     level: at?.level ?? 0,
-    name: at?.name ?? "Not a supporter yet",
+    // someone who has given something, but not yet a level's worth, is still a supporter
+    name: at?.name ?? (cents > 0 ? "New supporter" : "Not a supporter yet"),
     cents,
     next,
     toNext: next ? Math.max(1, next.from - cents) : 0,

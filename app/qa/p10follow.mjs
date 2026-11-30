@@ -1,0 +1,25 @@
+import { readFileSync } from "node:fs";
+import { BASE, EV, matrix, passkey, person, step } from "./lib.mjs";
+const { handle } = JSON.parse(readFileSync(`${EV}/notes/creator1.json`, "utf8"));
+const f = await person("p5backer2", { size: "desktop", theme: "dark" });
+await passkey(f);
+await step(f, "P10", "a fan follows the creator, sees them in Following, and stops following", async () => {
+  await f.page.goto(`${BASE}/${handle}`);
+  const btn = f.page.getByRole("button", { name: /^(Follow|Stop following) / });
+  await btn.waitFor({ timeout: 30_000 });
+  const n0 = await f.page.getByTestId("followers").innerText();
+  if (/^Follow /.test(await btn.getAttribute("aria-label"))) await btn.click();
+  await f.page.getByRole("button", { name: /^Stop following / }).waitFor({ timeout: 30_000 });
+  const n1 = await f.page.getByTestId("followers").innerText();
+  await f.page.goto(`${BASE}/app/feed`);
+  await f.page.waitForLoadState("networkidle");
+  await f.page.waitForTimeout(2000);
+  const feed = (await f.page.locator("main").innerText()).replace(/\n+/g, " · ");
+  await matrix(f, "P10", "/app/feed", "feed");
+  await f.page.goto(`${BASE}/${handle}`);
+  await f.page.getByRole("button", { name: /^Stop following / }).click();
+  await f.page.getByRole("button", { name: /^Follow / }).waitFor({ timeout: 30_000 });
+  const n2 = await f.page.getByTestId("followers").innerText();
+  return /Momo's QA Cats|qa2wve4db/.test(feed) ? { note: `followers ${n0} → ${n1} → ${n2}; feed: ${feed.slice(0, 200)}` } : { ok: false, note: `${n0} ${n1} ${n2} | ${feed.slice(0, 240)}` };
+});
+await f.ctx.close();

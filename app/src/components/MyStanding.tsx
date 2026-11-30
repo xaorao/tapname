@@ -21,7 +21,7 @@ export function MyStanding({ owner, who }: { owner: Address; who: string }) {
   return (
     <section className="card bg-cream stack" style={{ borderRadius: 24, gap: 8 }} aria-label="Your level" data-testid="standing">
       <div className="row between">
-        <span className="display" style={{ fontSize: 15 }}>{st.level === 0 ? "Not a supporter yet" : `You are a ${st.name}`}</span>
+        <span className="display" style={{ fontSize: 15 }}>{st.level === 0 ? (st.cents > 0 ? "You are a new supporter" : "Not a supporter yet") : `You are a ${st.name}`}</span>
         <span className="pill bg-mint">Level {st.level} of {LEVELS.length}</span>
       </div>
       <div role="progressbar" aria-valuenow={Math.round(st.progress * 100)} aria-valuemin={0} aria-valuemax={100} aria-label="Progress to the next level" style={{ height: 18, borderRadius: 999, background: "#fff", border: "var(--line)", overflow: "hidden" }}>
