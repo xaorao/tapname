@@ -10,6 +10,7 @@ import { syncReceipts } from "./indexer";
 import { labelFor } from "./labels";
 import { pageByWallet } from "./pages";
 import { redeemStamps } from "./stamps";
+import { ago } from "@/lib/ago";
 
 /** A payment is quoted at one moment and valued at another; this much drift is forgiven. */
 const PRICE_TOLERANCE = 0.95;
@@ -78,7 +79,7 @@ export async function checkIn(organiser: Address, code: string): Promise<CheckIn
   const who = labelFor(guest);
   if (!(await hasTicket(getAddress(guest), organiser, e))) return { ok: false, guest: who, message: "This person no longer holds a ticket." };
   const before = db().prepare("SELECT at FROM checkins WHERE wallet = ? AND block_id = ? AND guest = ?").get(organiser.toLowerCase(), blockId, guest) as { at: number } | undefined;
-  if (before) return { ok: false, guest: who, already: true, message: `Already checked in ${Math.max(1, Math.round((now() - before.at) / 60))} minutes ago.` };
+  if (before) return { ok: false, guest: who, already: true, message: `Already checked in ${ago(now() - before.at)}.` };
   db().prepare("INSERT INTO checkins (wallet, block_id, guest, at) VALUES (?, ?, ?, ?)").run(organiser.toLowerCase(), blockId, guest, now());
   return { ok: true, guest: who, message: `Welcome, ${who}. Checked in to ${e.title}.` };
 }

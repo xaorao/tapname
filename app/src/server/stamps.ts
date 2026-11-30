@@ -8,6 +8,7 @@ import { HttpError } from "./http";
 import { syncReceipts } from "./indexer";
 import { labelFor } from "./labels";
 import { pageByWallet } from "./pages";
+import { ago } from "@/lib/ago";
 
 /** A payment is quoted at one moment and valued at another; this much drift is forgiven. */
 const PRICE_TOLERANCE = 0.95;
@@ -64,7 +65,7 @@ export async function redeemStamps(seller: Address, code: string) {
   const c = counts(seller, block, getAddress(buyer));
   if (n <= c.redeemed) {
     const at = (db().prepare("SELECT at FROM stamp_exchanges WHERE wallet = ? AND block_id = ? AND buyer = ? AND n = ?").get(seller.toLowerCase(), blockId, buyer, n) as { at: number } | undefined)?.at ?? now();
-    return { ok: false, guest: who, already: true, message: `This card was already exchanged ${Math.max(1, Math.round((now() - at) / 60))} minutes ago.` };
+    return { ok: false, guest: who, already: true, message: `This card was already exchanged ${ago(now() - at)}.` };
   }
   if (n !== c.redeemed + 1 || c.full < 1) return { ok: false, guest: who, message: "This card is not full." };
   db().prepare("INSERT INTO stamp_exchanges (wallet, block_id, buyer, n, at) VALUES (?, ?, ?, ?, ?)").run(seller.toLowerCase(), blockId, buyer, n, now());

@@ -31,7 +31,7 @@ const FAQ = [
   ["I already have QIE Wallet. Can I use it?", "Yes. Press Continue with QIE Wallet. You approve one plain sentence to sign in, and you pay from your own wallet. If your wallet owns a .qie name, your page can sit at that name."],
   ["What if I lose my phone?", "Add a spare passkey or a backup wallet address from the Me tab. If you add nothing and lose your only device, nobody can open the account, including us. The app reminds you until a spare exists."],
   ["Where does my money sit?", "In your own account, the moment someone pays. We never hold it, so there is nothing to withdraw and nothing we could freeze."],
-  ["What money does it use?", "QIE, the coin of the QIE network. Prices are shown in dollars so they are easy to read, and the exact QIE amount is shown before you approve."],
+  ["What money does it use?", "QIE, the coin of the QIE network. Prices are shown in dollars so they are easy to read, and the exact QIE amount is shown before you approve. A page can also ask to be paid in dollars (QUSDC): the payer's QIE is changed on QIE's own exchange inside the same payment."],
   ["Can someone new to crypto pay me?", "Yes, once they have some QIE: from an exchange, or from a friend who sends it to their new account. Paying by card is not available yet, and the pay screen says so."],
   ["Can I pay any .qie name?", "Yes. Type any real .qie name and you get a pay page for it, even if its owner has never been here."],
 ] as const;
