@@ -90,8 +90,19 @@ test("a creator sells a file and a text; only the buyer can open them", async ({
   await buyer.getByRole("button", { name: /Smile to pay/ }).click();
   await expect(buyer.getByRole("heading", { name: "Paid! Yay!" })).toBeVisible({ timeout: 60_000 });
   await buyer.screenshot({ path: `e2e/shots/${info.project.name}/53-bought.png`, fullPage: true });
+  // the answer is slow to come: the buyer is told it is being checked, and is never offered it to buy again
+  let release!: () => void;
+  const answered = new Promise<void>((r) => (release = r));
+  await buyer.route("**/api/products?**", async (route) => {
+    await answered;
+    await route.continue();
+  });
   await buyer.getByRole("link", { name: "Open what you bought" }).click();
+  await expect(buyer.getByTestId("access-checking")).toBeVisible();
+  await expect(buyer.getByRole("link", { name: /^Buy (for|from)/ })).toHaveCount(0);
+  release();
   await expect(buyer.getByTestId("unlocked")).toContainText("You bought this. It is yours.");
+  await buyer.unrouteAll({ behavior: "wait" });
   await buyer.screenshot({ path: `e2e/shots/${info.project.name}/54-unlocked.png`, fullPage: true });
 
   // the download is the creator's file, byte for byte

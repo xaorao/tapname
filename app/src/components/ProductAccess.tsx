@@ -33,6 +33,16 @@ export function ProductAccess({ owner, slug, blockId, price, flexible, ready, cl
 
   const a = reply?.access;
 
+  // Until the answer arrives, offer nothing to buy: a buyer must never be shown "Buy" for something already theirs.
+  if (reply === null && !error) {
+    return (
+      <section className="card stack push" style={{ borderRadius: 24, gap: 8, alignItems: "center" }} aria-busy="true" data-testid="access-checking">
+        <span className="spinner" aria-hidden="true" />
+        <p className="small muted center">Checking whether this is already yours…</p>
+      </section>
+    );
+  }
+
   if (a?.allowed && reply) {
     return (
       <>
