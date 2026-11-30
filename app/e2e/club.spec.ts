@@ -174,6 +174,20 @@ test("a free trial opens the club once, and a full seat takes no one new", async
   await expect(late.getByText("Friend is full for now.")).toBeVisible();
   await expect(late.getByRole("link", { name: /Join as Friend/ })).toHaveCount(0);
   await late.screenshot({ path: `e2e/shots/${info.project.name}/86-seat-full.png`, fullPage: true });
+  // while the seats are still being counted, the full seat is never shown as open
+  let release!: () => void;
+  const answered = new Promise<void>((r) => (release = r));
+  await late.route("**/api/club?**", async (route) => {
+    await answered;
+    await route.continue();
+  });
+  await late.reload();
+  await expect(late.getByTestId("club-checking")).toBeVisible();
+  await expect(late.getByRole("link", { name: /Join as Friend/ })).toHaveCount(0);
+  await expect(late.getByText(/of 1 seat left/)).toHaveCount(0);
+  release();
+  await expect(late.getByText("Friend is full for now.")).toBeVisible();
+  await late.unrouteAll({ behavior: "wait" });
   await late.goto(`/${handle}/pay?block=${id("Tiny Club")}&tier=x`);
   await expect(late).toHaveURL(new RegExp(`${clubUrl}$`));
   // the member who holds it can still add a month

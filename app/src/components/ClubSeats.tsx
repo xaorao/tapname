@@ -21,7 +21,7 @@ export function ClubSeats({ owner, slug, clubId, tiers, trialDays }: { owner: Ad
 
   useEffect(() => {
     if (account === undefined) return;
-    api<Reply>(`/api/club?owner=${owner}&block=${clubId}`).then(setReply).catch(() => setReply(null));
+    api<Reply>(`/api/club?owner=${owner}&block=${clubId}`).then(setReply).catch(() => setError("The seats could not be checked just now. Reload the page to try again."));
   }, [account, owner, clubId]);
 
   async function trial() {
@@ -35,6 +35,9 @@ export function ClubSeats({ owner, slug, clubId, tiers, trialDays }: { owner: Ad
     }
   }
 
+  // Until the seats are counted, nothing is offered: a full seat must never look open, and a trial already used must
+  // never look available, even for a moment.
+  const checking = reply === null;
   const full = (t: Tier) => t.limit > 0 && (reply?.taken[t.id] ?? 0) >= t.limit;
   const m = reply?.membership ?? null;
   const left = m ? daysLeft(m.until, Math.floor(Date.now() / 1000)) : 0;
@@ -59,7 +62,7 @@ export function ClubSeats({ owner, slug, clubId, tiers, trialDays }: { owner: Ad
               </span>
               {t.perks && <span style={{ fontSize: 13, fontWeight: 700, overflowWrap: "anywhere" }}>{t.perks}</span>}
               {i > 0 && <span className="small">Includes everything in {tiers[i - 1].name}.</span>}
-              {t.limit > 0 && <span className="small strong">{full(t) ? "Full for now" : `${t.limit - (reply?.taken[t.id] ?? 0)} of ${plural(t.limit, "seat")} left`}</span>}
+              {t.limit > 0 && <span className="small strong">{checking ? "Counting seats…" : full(t) ? "Full for now" : `${t.limit - (reply?.taken[t.id] ?? 0)} of ${plural(t.limit, "seat")} left`}</span>}
               {m?.tierId === t.id && <span className="pill" style={{ alignSelf: "flex-start" }}>your seat</span>}
             </button>
           );
@@ -68,14 +71,16 @@ export function ClubSeats({ owner, slug, clubId, tiers, trialDays }: { owner: Ad
       <p className="notice">You pay for a month at a time and approve each payment yourself. Nothing is taken on its own, and you can simply stop.</p>
       <div className="stack push" style={{ gap: 8 }}>
         {error && <p role="alert" className="notice bad">{error}</p>}
-        {full(chosen) && m?.tierId !== chosen.id ? (
+        {checking ? (
+          <button type="button" className="btn primary big block" disabled data-testid="club-checking">{error ? "Seats not checked" : "Checking the seats…"}</button>
+        ) : full(chosen) && m?.tierId !== chosen.id ? (
           <p className="notice warn">{chosen.name} is full for now. A seat opens when a member&apos;s month runs out.</p>
         ) : (
           <Link href={`/${slug}/pay?block=${clubId}&tier=${chosen.id}`} className="btn primary big block">
             {m?.tierId === chosen.id && !m.trial ? `Add a month as ${chosen.name}` : `Join as ${chosen.name}, ${formatUsd(chosen.price).replace(".00", "")}`}
           </Link>
         )}
-        {trialDays > 0 && !m && !reply?.owner && (
+        {trialDays > 0 && !checking && !m && !reply.owner && (
           <button type="button" className="btn block" onClick={trial}>Try {tiers[0].name} free for {plural(trialDays, "day")}</button>
         )}
         {account === null && <button type="button" className="btn ghost" onClick={() => signIn().catch(() => undefined)}>I am already a member: sign in</button>}

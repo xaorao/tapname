@@ -59,3 +59,47 @@ if (stage === "trial") {
   await matrix(s, L, `/${handle}/post/zk2w32j2eh`, "post-locked");
   await s.ctx.close();
 }
+
+if (stage === "join") {
+  const f = await person(process.env.QA_FAN || "p5backer2", { size: "desktop", theme: "dark" });
+  await passkey(f);
+  await step(f, L, "a fan pays $0.50 for the one seat; the creator is paid in the same step", async () => {
+    await f.page.goto(club);
+    const c0 = await bal(creator);
+    await f.page.getByRole("link", { name: /Join as Friend, \$0\.50/ }).click();
+    await f.page.getByRole("button", { name: /Smile to pay \$0\.50/ }).click();
+    await f.page.getByRole("heading", { name: "Paid! Yay!" }).waitFor({ timeout: 120_000 });
+    const got = (await bal(creator)) - c0;
+    await f.page.goto(club);
+    const m = await f.page.getByTestId("membership").innerText({ timeout: 30_000 });
+    return got > 0n ? { note: `creator +${qie(got)} QIE | ${m.replace(/\n+/g, " · ")}` } : { ok: false, note: "creator not paid" };
+  });
+  await step(f, L, "the members' post opens for the paying member", async () => {
+    await f.page.goto(post);
+    return { note: (await f.page.getByTestId("post-body").innerText({ timeout: 30_000 })).slice(0, 120) };
+  });
+  await matrix(f, L, `/${handle}/club/pjpq74j0mk`, "club-member");
+  await f.ctx.close();
+  const late = await person("p4fan1", { size: "desktop", theme: "light" });
+  await passkey(late);
+  await step(late, L, "the next person finds the seat full, even going straight to the pay address", async () => {
+    await late.page.goto(club);
+    const t = (await late.page.locator("main").innerText()).replace(/\n+/g, " · ");
+    const join = await late.page.getByRole("link", { name: /Join as Friend/ }).count();
+    await late.page.goto(`${BASE}/${handle}/pay?block=pjpq74j0mk&tier=7g89wtj0`);
+    await late.page.waitForLoadState("networkidle");
+    const back = /\/club\//.test(late.page.url());
+    return /Full for now/.test(t) && join === 0 && back ? { note: `${t.match(/[^·]*full[^·]*/i)?.[0]?.trim()}; pay address sends them back to the club` } : { ok: false, note: `${t.slice(0, 200)} | join ${join} | url ${late.page.url()}` };
+  });
+  await late.ctx.close();
+  const c = await person("creator1", { size: "desktop", theme: "light" });
+  await passkey(c);
+  await step(c, L, "the creator sees their member and the one on trial", async () => {
+    await c.page.goto(`${BASE}/app/members`);
+    await c.page.waitForLoadState("networkidle");
+    await c.page.waitForTimeout(3000);
+    return { note: (await c.page.locator("main").innerText()).replace(/\n+/g, " · ").slice(0, 300) };
+  });
+  await matrix(c, L, "/app/members", "members");
+  await c.ctx.close();
+}
