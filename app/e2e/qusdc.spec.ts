@@ -1,4 +1,4 @@
-import { type Address, createWalletClient, http, parseAbi, parseEther } from "viem";
+import { toFunctionSelector, type Address, createWalletClient, http, parseAbi, parseEther } from "viem";
 import { privateKeyToAccount } from "viem/accounts";
 import { RPC, TESTNET, addPasskeyDevice, chain, deployment, expect, pub, sendQie, test, uniqueHandle } from "./helpers";
 
@@ -42,7 +42,20 @@ test("dollars: a page paid in dollars gets exact QUSDC from a QIE payer; a QUSDC
   const fanWallet = (await fan.getByTestId("address").textContent())!.trim() as Address;
   await sendQie(fanWallet, "100");
   await expect(fan.getByTestId("pocket")).toContainText("The money arrived", { timeout: 20_000 });
+  // the exchange is slow to answer: paying is held until it does, so the payment cannot slip out in QIE
+  const quoteSel = toFunctionSelector("swapQuote(uint256)").slice(2);
+  let release!: () => void;
+  const answered = new Promise<void>((r) => (release = r));
+  await fan.route(/127\.0\.0\.1:8545/, async (route) => {
+    if ((route.request().postData() ?? "").includes(quoteSel)) await answered;
+    await route.continue();
+  });
   await fan.getByRole("link", { name: "Back to pay" }).click();
+  await expect(fan.getByTestId("swap-note")).toContainText("Asking QIE's exchange");
+  await expect(fan.getByRole("button", { name: /Smile to pay/ })).toBeDisabled();
+  await expect(fan.getByTestId("total")).toHaveText("…");
+  release();
+  await fan.unroute(/127\.0\.0\.1:8545/);
   await expect(fan.getByTestId("pay-explainer")).toContainText("is paid in dollars: your QIE is changed into exactly $3.00 of QUSDC");
   await expect(fan.getByTestId("total")).toHaveText(/QIE$/);
   await fan.screenshot({ path: `e2e/shots/${info.project.name}/300-pay-into-dollars.png`, fullPage: true });

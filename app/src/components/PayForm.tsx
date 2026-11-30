@@ -98,7 +98,8 @@ export function PayForm(p: Props) {
   const [withBump, setWithBump] = useState(false);
   const [token, setToken] = useState<"qie" | "qusdc">("qie");
   const [myQusdc, setMyQusdc] = useState<bigint | null>(null);
-  const [quotes, setQuotes] = useState<{ fair: bigint; quoted: bigint }[] | null>(null);
+  // undefined while the exchange is asked; null when no swap is wanted or the exchange could not be asked
+  const [quotes, setQuotes] = useState<{ fair: bigint; quoted: bigint }[] | null | undefined>(null);
   useEffect(() => {
     if (!account) return setMyQusdc(null);
     publicClient
@@ -164,6 +165,7 @@ export function PayForm(p: Props) {
   const partsKey = parts.join(",");
   useEffect(() => {
     if (!swapFits) return setQuotes(null);
+    setQuotes(undefined);
     let alive = true;
     const t = setTimeout(() => {
       Promise.all(partsKey.split(",").map((c) => publicClient.readContract({ address: ADDR.checkout, abi: checkoutAbi, functionName: "swapQuote", args: [units(Number(c))] })))
@@ -176,6 +178,9 @@ export function PayForm(p: Props) {
     };
   }, [swapFits, partsKey]);
   // The checkout refuses a swap quoted more than 8% above the price feed; say so here rather than fail there.
+  // Until the exchange has answered, nothing can be paid: paying then would quietly go in QIE to a page that asked
+  // for dollars.
+  const quoting = swapFits && quotes === undefined;
   const swapping = swapFits && !!quotes && quotes.length === parts.length && quotes.every((q) => q.quoted * 10_000n <= q.fair * 10_800n);
   /** What each swap may spend: the quote plus 1% for the price moving before it lands. Unspent QIE comes back. */
   // Rounded up to the step amounts are shown in, so the amount on screen is exactly what is sent and needed.
@@ -184,7 +189,7 @@ export function PayForm(p: Props) {
   const swapCostPct = swapping ? Number((quotes!.reduce((n, q) => n + q.quoted, 0n) * 10_000n) / quotes!.reduce((n, q) => n + q.fair, 0n) - 10_000n) / 100 : 0;
   const dollars = useQusdc || swapping;
   const exactCents = parts.reduce((n, c) => n + c, 0);
-  const shownTotal = useQusdc ? `${(Number(totalUnits) / 1e6).toFixed(2)} QUSDC` : swapping ? `${formatQie(swapValues.reduce((n, v) => n + v, 0n))} QIE` : `${formatQie(wei)} QIE`;
+  const shownTotal = quoting ? "…" : useQusdc ? `${(Number(totalUnits) / 1e6).toFixed(2)} QUSDC` : swapping ? `${formatQie(swapValues.reduce((n, v) => n + v, 0n))} QIE` : `${formatQie(wei)} QIE`;
 
   /** How many times a wallet will ask: once for each call. A passkey approves them all at once. */
   const calls2 = p.escrow?.stages?.length ?? parts.length + (useQusdc ? 1 : 0);
@@ -197,7 +202,7 @@ export function PayForm(p: Props) {
 
   // Not memoised: it must always see the latest amount, note and discount code.
   const pay = async (how: "new" | "existing" | "wallet" | "fresh") => {
-      if (!price) return;
+      if (!price || quoting) return;
       setError(null);
       try {
         let me = account ?? null;
@@ -418,6 +423,8 @@ export function PayForm(p: Props) {
                   : `About ${formatUsd(totalCents)}. The price of QIE moves, so the dollar figure is an estimate; the QIE amount is exact. Anyone can see this payment.`}
           </p>
           {swapWanted && !swapFits && <p className="small" data-testid="swap-note">{p.displayName} asks to be paid in dollars, but a payment over $20 cannot be changed into dollars in one step, so this one goes in QIE.</p>}
+          {quoting && <p className="small" data-testid="swap-note" role="status">Asking QIE&apos;s exchange for the price in dollars…</p>}
+          {swapFits && quotes === null && <p className="small" data-testid="swap-note">{p.displayName} asks to be paid in dollars, but QIE&apos;s exchange could not be reached just now, so this one goes in QIE.</p>}
           {swapFits && quotes && !swapping && <p className="small" data-testid="swap-note">{p.displayName} asks to be paid in dollars, but the exchange price is too far from the market right now, so this one goes in QIE.</p>}
           {account && (
             <Link href={`/add-money?back=${encodeURIComponent(p.returnPath ?? `/${p.slug}/pay?amount=${cents}${p.blockId ? `&block=${p.blockId}` : ""}`)}`} className="small strong" style={{ minHeight: 32, display: "inline-flex", alignItems: "center" }}>
@@ -431,13 +438,13 @@ export function PayForm(p: Props) {
         {!supported && !words.wallet && <p className="notice warn">This browser cannot use passkeys. Open this page in Safari, Chrome or Edge on a phone or computer with a screen lock.</p>}
 
         <div className="stack push" style={{ gap: 8 }}>
-          <button type="button" className="btn primary big block" disabled={!valid || busy || (!supported && !words.wallet)} onClick={() => pay("new")}>
+          <button type="button" className="btn primary big block" disabled={!valid || busy || quoting || (!supported && !words.wallet)} onClick={() => pay("new")}>
             {busy ? <span className="spinner" aria-hidden="true" /> : <Icon name={words.wallet ? "lock" : "face"} size={26} stroke={2.400} />}
             {busy ? (stage === "approve" ? words.waiting : STAGE_LABEL[stage as Exclude<Stage, "idle">]) : `${words.act} ${p.campaign ? "pledge" : "pay"} ${formatUsd(totalCents)}`}
           </button>
-          {account === null && !busy && <WalletButton verb={p.campaign ? "Pledge" : "Pay"} disabled={!valid} onPress={() => pay("wallet")} />}
+          {account === null && !busy && <WalletButton verb={p.campaign ? "Pledge" : "Pay"} disabled={!valid || quoting} onPress={() => pay("wallet")} />}
           {account === null && !busy && !returning && (
-            <button type="button" className="btn ghost" onClick={() => pay("existing")}>I already have an account</button>
+            <button type="button" className="btn ghost" disabled={quoting} onClick={() => pay("existing")}>I already have an account</button>
           )}
           {account === null && !busy && returning && (
             <button type="button" className="btn ghost" onClick={() => pay("fresh")}>Make a new account instead</button>

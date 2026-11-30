@@ -151,8 +151,16 @@ async function swapped() {
   const acct = mnemonicToAccount(key);
   const pk = `0x${Buffer.from(acct.getHdKey().privateKey).toString("hex")}`;
   const w = await standInWallet(c, pk);
-  const handle = `qacash${Date.now().toString(36).slice(-5)}`;
-  await step(c, L, "the receiver claims a page with a wallet", async () => {
+  const handle = process.env.QA_CASH || `qacash${Date.now().toString(36).slice(-5)}`;
+  if (process.env.QA_CASH) {
+    await step(c, L, "the receiver signs back in with the wallet", async () => {
+      await c.page.goto(`${BASE}/app`);
+      const btn = c.page.getByRole("button", { name: /with QIE Wallet/ }).first();
+      if (await btn.isVisible({ timeout: 8000 }).catch(() => false)) await btn.click();
+      await c.page.getByRole("checkbox", { name: /Get paid in dollars/ }).waitFor({ timeout: 60_000 });
+      return { note: `signed in as ${w.address}, page ${handle}` };
+    });
+  } else await step(c, L, "the receiver claims a page with a wallet", async () => {
     await c.page.goto(`${BASE}/start`);
     const box = c.page.locator("#handle");
     await box.pressSequentially(handle, { delay: 50 });
@@ -165,8 +173,8 @@ async function swapped() {
     const box = c.page.getByRole("checkbox", { name: /Get paid in dollars/ });
     await box.check();
     await c.page.getByText("Saved").first().waitFor({ timeout: 30_000 });
-    const row = await (await fetch(`${BASE}/api/v1/names/${handle}`)).text();
-    return { note: `saved; public record: ${row.slice(0, 120)}` };
+    const row = await (await fetch(`${BASE}/api/v1/names/${handle}`)).json();
+    return row.error ? { ok: false, note: row.error } : { note: `saved; public record says ${JSON.stringify(row).slice(0, 140)}` };
   });
   const f = await person(process.env.FAN3 || "fan3", { size: "phone", theme: "light" });
   await passkey(f);
