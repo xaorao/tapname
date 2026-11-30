@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useMemo, useState } from "react";
 import { type Address, type Hex, encodeFunctionData, zeroAddress } from "viem";
 import { campaignsAbi, checkoutAbi, erc20Abi, escrowAbi } from "@/lib/abi";
-import { useAccount } from "@/lib/account";
+import { api, useAccount } from "@/lib/account";
 import { publicClient } from "@/lib/chain";
 import { ADDR, CHECKOUT } from "@/lib/config";
 import { plural } from "@/lib/format";
@@ -214,6 +214,14 @@ export function PayForm(p: Props) {
         // the code is tied to this buyer now, so their payment is judged against the lower price
         if (applied && !(await applyCode(true))) throw new Error("The discount code can no longer be used. The price is back to normal; check it and try again.");
         setStage("checking");
+        // A .qie name can change hands. If it has since this screen was opened, stop here and say so: the checkout
+        // would refuse the payment anyway, but the person deserves to know why, before approving anything.
+        if (p.qieName) {
+          const now = await api<{ payee?: Address }>(`/api/resolve?to=${encodeURIComponent(`${p.qieName}.qie`)}`).catch(() => null);
+          if (now?.payee && now.payee.toLowerCase() !== p.payee.toLowerCase()) {
+            throw new Error(`${p.qieName}.qie has a new owner since you opened this page, so nothing was paid. Reload the page to see who it belongs to now.`);
+          }
+        }
         const balance = await publicClient.getBalance({ address: me.wallet });
         // In QUSDC the network fee is ours (or the wallet's own, a fraction of a cent), so no QIE is needed here.
         const need = useQusdc ? 0n : swapping ? swapValues.reduce((n, v) => n + v, 0n) : p.escrow?.stages ? p.escrow.stages.reduce((n, st) => n + centsToWei(st.cents, price), 0n) : wei;
