@@ -69,8 +69,10 @@ function Keys({ account }: { account: Account }) {
     setError(null);
     setDone(null);
     try {
-      setDone(await fn());
+      const message = await fn();
+      // show the list as the chain has it now, then say what changed, so the two never disagree
       await load();
+      setDone(message);
     } catch (e) {
       setError((e as Error).message);
     } finally {

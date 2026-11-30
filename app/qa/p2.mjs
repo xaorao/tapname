@@ -7,8 +7,16 @@ import { writeFileSync } from "node:fs";
 const L = "P2";
 const walletAbi = parseAbi(["function isOwnerAddress(address) view returns (bool)", "function ownerCount() view returns (uint256)", "function nextOwnerIndex() view returns (uint256)"]);
 const only = process.argv[2] || "all";
+/** Waits for the keys list on screen to show this many keys; false if it never does. */
+async function keysOnScreen(page, n) {
+  for (let i = 0; i < 40; i++) {
+    if ((await page.getByTestId("key").count()) === n) return true;
+    await page.waitForTimeout(500);
+  }
+  return false;
+}
 
-const c = await person("creator1", { size: "desktop", theme: "light" });
+const c = await person(process.env.QA_PERSONA || "creator1", { size: "desktop", theme: "light" });
 const p = c.page;
 const { cdp } = await passkey(c);
 let handle = process.env.QA_HANDLE || `qa${Date.now().toString(36).slice(-6)}`;
@@ -89,8 +97,8 @@ if (only === "all" || only === "keys") {
     await p.getByText("Spare passkey added.").waitFor({ timeout: 120_000 });
     await p.unroute("**/api/relay/sponsor");
     const after = await pub.readContract({ address: wallet, abi: walletAbi, functionName: "nextOwnerIndex" });
-    const keys = await p.getByTestId("key").count();
-    return after === before + 1n || (before === 0n && after === 2n) ? { note: `${keys} keys on screen; chain owner slots ${before} → ${after}` } : { ok: false, note: `chain owner slots ${before} → ${after}; ${keys} on screen` };
+    const shows = await keysOnScreen(p, 2);
+    return (after === before + 1n || (before === 0n && after === 2n)) && shows ? { note: `2 keys on screen; chain owner slots ${before} → ${after}` } : { ok: false, note: `chain owner slots ${before} → ${after}; screen shows ${await p.getByTestId("key").count()}` };
   });
   await step(c, L, "a backup wallet that is not an address is refused", async () => {
     await p.getByRole("button", { name: "Add a backup wallet address" }).click();
@@ -104,15 +112,18 @@ if (only === "all" || only === "keys") {
     await p.getByRole("button", { name: "Add backup", exact: true }).click();
     await p.getByText("Backup wallet added.").waitFor({ timeout: 120_000 });
     const owner = await pub.readContract({ address: wallet, abi: walletAbi, functionName: "isOwnerAddress", args: [env.MAINNET_SMOKE_ADDRESS] });
-    return owner ? { note: `${env.MAINNET_SMOKE_ADDRESS} is an owner on the chain; ${await p.getByTestId("key").count()} keys on screen` } : { ok: false, note: "not an owner on the chain" };
+    const shows = await keysOnScreen(p, 3);
+    return owner && shows ? { note: `${env.MAINNET_SMOKE_ADDRESS} is an owner on the chain; 3 keys on screen` } : { ok: false, note: `owner on chain: ${owner}; screen shows ${await p.getByTestId("key").count()}` };
   });
   await snap(c, L, "keys-three");
   await step(c, L, "the backup wallet is removed, and is no longer an owner", async () => {
     await p.getByRole("button", { name: "Remove Backup wallet" }).click();
     await p.getByText("Key removed.").waitFor({ timeout: 120_000 });
     const owner = await pub.readContract({ address: wallet, abi: walletAbi, functionName: "isOwnerAddress", args: [env.MAINNET_SMOKE_ADDRESS] });
-    return !owner ? { note: `no longer an owner on the chain; ${await p.getByTestId("key").count()} keys on screen` } : { ok: false, note: "still an owner on the chain" };
+    const shows = await keysOnScreen(p, 2);
+    return !owner && shows ? { note: "no longer an owner on the chain; 2 keys on screen" } : { ok: false, note: `owner on chain: ${owner}; screen shows ${await p.getByTestId("key").count()}` };
   });
+  c.allow.push(/status of 409/); // the refusal below is asked for on purpose; the browser logs it
   await step(c, L, "a .qie name the account does not own is refused", async () => {
     await p.getByPlaceholder("yourname").fill("anish");
     await p.getByRole("button", { name: "Use it" }).click();
@@ -125,6 +136,8 @@ if (only === "all" || only === "signin") {
   await step(c, L, "sign out", async () => {
     await p.goto(`${BASE}/app/keys`);
     await p.getByRole("button", { name: "Sign out" }).click();
+    // what a person sees right after pressing it
+    await p.getByRole("heading", { name: "Sign in" }).waitFor({ timeout: 30_000 });
     await p.goto(`${BASE}/app`);
     await p.getByRole("heading", { name: "Sign in" }).waitFor({ timeout: 30_000 });
     const me = await p.evaluate(async () => (await fetch("/api/account/me")).status);
@@ -138,6 +151,7 @@ if (only === "all" || only === "signin") {
   await step(c, L, "a returning browser that pays signs in instead of making a second account", async () => {
     await p.goto(`${BASE}/app/keys`);
     await p.getByRole("button", { name: "Sign out" }).click();
+    await p.getByRole("heading", { name: "Sign in" }).waitFor({ timeout: 30_000 });
     await p.goto(`${BASE}/momo/pay`);
     await p.getByRole("button", { name: "$1", exact: true }).click();
     const main = await p.getByRole("button", { name: /Smile to pay|Sign in/ }).first().innerText();
