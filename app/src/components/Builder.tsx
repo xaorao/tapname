@@ -1,5 +1,6 @@
 "use client";
 
+import { plainIssue } from "@/lib/issues";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { api, useAccount, type PageInfo } from "@/lib/account";
@@ -104,7 +105,8 @@ export function Builder({ account, welcome }: { account: Ready; welcome: boolean
     if (!parsed.success) {
       const issue = parsed.error.issues[0];
       pending.current = null;
-      setStatus({ kind: "problem", text: `Not saved yet: ${issue?.message ?? "something needs fixing"}` });
+      const named = draft.blocks.map((b) => ({ title: b.title?.trim() || KIND[b.type].label }));
+      setStatus({ kind: "problem", text: `Not saved yet. ${issue ? plainIssue(issue, named) : "Something needs fixing."}` });
       return;
     }
     pending.current = parsed.data;

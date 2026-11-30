@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { pageUpdate } from "@/lib/blocks";
+import { plainIssue } from "@/lib/issues";
 import { normaliseHandle } from "@/lib/handle";
 import { handle, HttpError } from "@/server/http";
 import { createPage, handleAvailability, updatePage } from "@/server/pages";
@@ -29,8 +30,9 @@ export async function POST(req: Request) {
 export async function PUT(req: Request) {
   return handle(async () => {
     const s = await requireSession();
-    const b = pageUpdate.partial().safeParse(await req.json().catch(() => null));
-    if (!b.success) throw new HttpError(b.error.issues[0]?.message ?? "Some of the page could not be saved.");
+    const raw = (await req.json().catch(() => null)) as { blocks?: { title?: string; type?: string }[] } | null;
+    const b = pageUpdate.partial().safeParse(raw);
+    if (!b.success) throw new HttpError(plainIssue(b.error.issues[0], Array.isArray(raw?.blocks) ? raw.blocks : []));
     return { page: updatePage(s.wallet, b.data) };
   });
 }
