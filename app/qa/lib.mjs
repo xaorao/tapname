@@ -275,7 +275,7 @@ export const qusdcAbi = parseAbi(["function balanceOf(address) view returns (uin
 export const qusdc = (a) => pub.readContract({ address: D.qusdc, abi: qusdcAbi, functionName: "balanceOf", args: [a] });
 export async function sendQusdc(from, to, amount, why) {
   const client = createWalletClient({ chain, transport: fallback(RPCS.map((u) => http(u, { retryCount: 3 }))), account: wallets[from] });
-  const hash = await client.writeContract({ address: D.qusdc, abi: qusdcAbi, functionName: "transfer", args: [to, amount], type: "legacy" });
+  const hash = await client.writeContract({ address: D.qusdc, abi: qusdcAbi, functionName: "transfer", args: [to, amount], type: "legacy", gas: 120_000n });
   const r = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
   if (r.status !== "success") throw new Error(`QUSDC send failed ${hash}`);
   money(`${from} → ${to} ${(Number(amount) / 1e6).toFixed(6)} QUSDC (${why}) [tx](https://mainnet.qie.digital/tx/${hash})`);

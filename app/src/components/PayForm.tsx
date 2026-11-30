@@ -12,7 +12,7 @@ import { plural } from "@/lib/format";
 import { newSalt, noteHash } from "@/lib/note";
 import { inAppBrowser, passkeysSupported } from "@/lib/passkey";
 import { approveWords } from "@/lib/words";
-import { type Price, centsToWei, formatQie, formatUsd, weiToCents } from "@/lib/price";
+import { type Price, centsToWei, formatQie, formatUsd, roundingStep, weiToCents } from "@/lib/price";
 import { SendError, sendCalls } from "@/lib/send";
 import { Icon } from "./Icon";
 import { WalletButton } from "./WalletButton";
@@ -153,6 +153,8 @@ export function PayForm(p: Props) {
   // Only plain payments: held payments and pledges are kept by contracts that hold QIE.
   const plain = !p.campaign && !p.escrow;
   const units = (c: number) => BigInt(c) * 10_000n; // QUSDC has 6 decimals: one cent is 10,000 units
+  /** Dollars to the tenth of a cent, so "gets" and the fee add up to what is paid: $0.50 is $0.495 plus $0.005. */
+  const usdUnits = (u: bigint) => "$" + (Number(u) / 1e6).toFixed(u % 10_000n === 0n ? 2 : 3);
   const parts = [cents, ...(p.bump && withBump ? [p.bump.cents] : [])];
   const totalUnits = parts.reduce((n, c) => n + units(c), 0n);
   const canQusdc = plain && myQusdc !== null && totalUnits > 0n && myQusdc >= totalUnits;
@@ -176,7 +178,9 @@ export function PayForm(p: Props) {
   // The checkout refuses a swap quoted more than 8% above the price feed; say so here rather than fail there.
   const swapping = swapFits && !!quotes && quotes.length === parts.length && quotes.every((q) => q.quoted * 10_000n <= q.fair * 10_800n);
   /** What each swap may spend: the quote plus 1% for the price moving before it lands. Unspent QIE comes back. */
-  const swapValues = swapping ? quotes!.map((q) => q.quoted + q.quoted / 100n) : [];
+  // Rounded up to the step amounts are shown in, so the amount on screen is exactly what is sent and needed.
+  const step = price ? roundingStep(price) : 1n;
+  const swapValues = swapping ? quotes!.map((q) => { const v = q.quoted + q.quoted / 100n; return ((v + step - 1n) / step) * step; }) : [];
   const swapCostPct = swapping ? Number((quotes!.reduce((n, q) => n + q.quoted, 0n) * 10_000n) / quotes!.reduce((n, q) => n + q.fair, 0n) - 10_000n) / 100 : 0;
   const dollars = useQusdc || swapping;
   const exactCents = parts.reduce((n, c) => n + c, 0);
@@ -396,8 +400,8 @@ export function PayForm(p: Props) {
         )}
 
         <div className="card dashed stack" style={{ gap: 7, borderRadius: 18, padding: "12px 14px" }}>
-          <div className="kv"><span>{p.displayName} gets{p.escrow ? ", when paid out" : p.campaign ? ", if the goal is reached" : ""}{dollars ? ", in QUSDC" : ""}</span><span>{dollars ? formatUsd(exactCents - Math.floor(exactCents / 100)) : formatUsd(totalCents - feeCents)}</span></div>
-          <div className="kv"><span>Tapname fee ({CHECKOUT.feeBps / 100}%)</span><span>{dollars ? formatUsd(Math.floor(exactCents / 100)) : formatUsd(feeCents)}</span></div>
+          <div className="kv"><span>{p.displayName} gets{p.escrow ? ", when paid out" : p.campaign ? ", if the goal is reached" : ""}{dollars ? ", in QUSDC" : ""}</span><span>{dollars ? usdUnits(totalUnits - (totalUnits * BigInt(CHECKOUT.feeBps)) / 10_000n) : formatUsd(totalCents - feeCents)}</span></div>
+          <div className="kv"><span>Tapname fee ({CHECKOUT.feeBps / 100}%)</span><span>{dollars ? usdUnits((totalUnits * BigInt(CHECKOUT.feeBps)) / 10_000n) : feeCents === 0 && feeWei > 0n ? "under $0.01" : formatUsd(feeCents)}</span></div>
           <div className="kv"><span>Network fee</span><span data-testid="network-fee">{words.wallet ? "under 1 cent, from your wallet" : "free, on us"}</span></div>
           <div className="divider" />
           <div className="kv" style={{ fontSize: 15.5 }}>

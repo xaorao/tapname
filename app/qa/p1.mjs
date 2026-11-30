@@ -168,7 +168,7 @@ async function swapped() {
     const row = await (await fetch(`${BASE}/api/v1/names/${handle}`)).text();
     return { note: `saved; public record: ${row.slice(0, 120)}` };
   });
-  const f = await person("fan3", { size: "phone", theme: "light" });
+  const f = await person(process.env.FAN3 || "fan3", { size: "phone", theme: "light" });
   await passkey(f);
   let total;
   await step(f, L, "the pay screen explains the swap", async () => {
