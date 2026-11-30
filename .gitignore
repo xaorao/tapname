@@ -34,3 +34,4 @@ contracts/deployments/local.json
 CLAUDE.md
 qie/docs/
 qa-evidence/
+.qa/
