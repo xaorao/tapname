@@ -7,7 +7,7 @@
 .l-h1 { font-size: 72px; letter-spacing: -1px; text-wrap: balance; }
 .l-h2 { font-size: 44px; text-wrap: balance; }
 .l-lede { font-size: 21px; font-weight: 700; line-height: 1.55; max-width: 560px; }
-.l-band { border-top: var(--line); border-bottom: var(--line); color: var(--on-pastel); }
+.l-band { border-top: var(--line); border-bottom: var(--line); color: var(--on-wash); }
 .l-section { padding-top: 76px; padding-bottom: 76px; display: flex; flex-direction: column; gap: 36px; }
 .l-grid3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .l-grid4 { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 20px; }

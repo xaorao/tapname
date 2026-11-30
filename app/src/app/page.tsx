@@ -115,7 +115,7 @@ export default async function Landing() {
         </section>
       )}
 
-      <section id="how" className="l-band" style={{ background: "#ffd3e0" }}>
+      <section id="how" className="l-band" style={{ background: "var(--band-pink)" }}>
         <div className="l-wrap l-section">
           <div className="stack center" style={{ alignItems: "center", gap: 8 }}>
             <span className="l-eyebrow" lang="ja">つかいかた</span>
@@ -166,7 +166,7 @@ export default async function Landing() {
         </p>
       </section>
 
-      <section id="promise" className="l-band" style={{ background: "#d9ccff" }}>
+      <section id="promise" className="l-band" style={{ background: "var(--band-lavender)" }}>
         <div className="l-wrap l-section">
           <div className="l-two">
             <div className="stack" style={{ gap: 18 }}>
@@ -209,7 +209,7 @@ export default async function Landing() {
         </div>
       </section>
 
-      <section id="faq" className="l-band" style={{ background: "#fff0c9" }}>
+      <section id="faq" className="l-band" style={{ background: "var(--band-butter)" }}>
         <div className="l-wrap l-section l-faq" style={{ maxWidth: 860, gap: 18 }}>
           <div className="stack center" style={{ alignItems: "center", gap: 8, marginBottom: 10 }}>
             <span className="l-eyebrow" lang="ja">しつもん</span>

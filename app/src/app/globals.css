@@ -38,6 +38,10 @@
   --wash-green: #e3f5ec;
   --wash-butter: #fff0c9;
   --on-wash: #3b2a3a;
+  /* the home page's full-width bands */
+  --band-pink: #ffd3e0;
+  --band-lavender: #d9ccff;
+  --band-butter: #fff0c9;
 }
 
 [data-theme="ichigo"] { --page-bg: #ffd3e0; --accent: #ff9dbb; --accent-soft: #fff0c9; }
@@ -63,6 +67,9 @@
     --wash-butter: #4d4230;
     --on-wash: #ffeef5;
     --wash-muted: #d9bfd0;
+    --band-pink: #4a2a3a;
+    --band-lavender: #3a3157;
+    --band-butter: #4d4230;
   }
   [data-theme="ichigo"] { --page-bg: #4a2a3a; --accent-soft: #4d4230; }
   [data-theme="matcha"] { --page-bg: #2c4034; --accent-soft: #3a2c40; }

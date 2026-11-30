@@ -212,3 +212,71 @@ export function sheet(files, out) {
   writeFileSync(`${out}.list`, files.join("\n"));
   return out;
 }
+
+/**
+ * A stand-in for QIE Wallet in this person's browser, backed by a key we hold: it announces itself the way QIE Wallet
+ * does and answers the way QIE's integration guide says. Used where the owner of a page must be a wallet whose money
+ * we can hand back; the real extension is tested on its own level.
+ */
+export async function standInWallet(who, key) {
+  const account = privateKeyToAccount(key);
+  const client = createWalletClient({ chain, transport: fallback(RPCS.map((u) => http(u, { retryCount: 3 }))), account });
+  const asked = [];
+  await who.ctx.exposeFunction("__tnWallet", async (method, params) => {
+    try {
+      switch (method) {
+        case "eth_requestAccounts":
+        case "eth_accounts":
+          return { result: [account.address] };
+        case "eth_chainId":
+          return { result: "0x7c6" };
+        case "wallet_switchEthereumChain":
+          return { result: null };
+        case "personal_sign": {
+          asked.push({ method, text: Buffer.from(params[0].slice(2), "hex").toString() });
+          return { result: await account.signMessage({ message: { raw: params[0] } }) };
+        }
+        case "eth_sendTransaction": {
+          const tx = params[0];
+          asked.push({ method, to: tx.to, value: tx.value, data: tx.data });
+          const hash = await client.sendTransaction({ to: tx.to, value: BigInt(tx.value ?? "0x0"), data: tx.data, type: "legacy", gas: tx.gas ? BigInt(tx.gas) : undefined });
+          money(`stand-in wallet ${account.address.slice(0, 8)} sent a transaction the page asked for [tx](https://mainnet.qie.digital/tx/${hash})`);
+          return { result: hash };
+        }
+        default:
+          return { error: { code: 4200, message: `${method} is not supported` } };
+      }
+    } catch (e) {
+      return { error: { code: -32603, message: e.message } };
+    }
+  });
+  await who.ctx.addInitScript(() => {
+    const provider = {
+      isMetaMask: true,
+      request: async ({ method, params }) => {
+        const r = await window.__tnWallet(method, params ?? []);
+        if (r.error) throw Object.assign(new Error(r.error.message), { code: r.error.code });
+        return r.result;
+      },
+      on: () => undefined,
+      removeListener: () => undefined,
+    };
+    window.qie = provider;
+    const announce = () =>
+      window.dispatchEvent(new CustomEvent("eip6963:announceProvider", { detail: Object.freeze({ info: { uuid: "0b8d2c3e-6d1f-4f0a-9d55-7c1f2a1b9e10", name: "QIE Wallet", icon: "data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg'/>", rdns: "me.qiewallet" }, provider }) }));
+    window.addEventListener("eip6963:requestProvider", announce);
+    announce();
+  });
+  return { address: account.address, asked };
+}
+
+export const qusdcAbi = parseAbi(["function balanceOf(address) view returns (uint256)", "function transfer(address to, uint256 amount) returns (bool)"]);
+export const qusdc = (a) => pub.readContract({ address: D.qusdc, abi: qusdcAbi, functionName: "balanceOf", args: [a] });
+export async function sendQusdc(from, to, amount, why) {
+  const client = createWalletClient({ chain, transport: fallback(RPCS.map((u) => http(u, { retryCount: 3 }))), account: wallets[from] });
+  const hash = await client.writeContract({ address: D.qusdc, abi: qusdcAbi, functionName: "transfer", args: [to, amount], type: "legacy" });
+  const r = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
+  if (r.status !== "success") throw new Error(`QUSDC send failed ${hash}`);
+  money(`${from} → ${to} ${(Number(amount) / 1e6).toFixed(6)} QUSDC (${why}) [tx](https://mainnet.qie.digital/tx/${hash})`);
+  return hash;
+}
