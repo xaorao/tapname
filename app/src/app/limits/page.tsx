@@ -46,6 +46,9 @@ export default function Limits() {
       <DocCard title="Words and files you upload are stored as they are">
         <p>Notes, posts, lessons, board messages, files and parcel addresses are kept on our servers in readable form and shown only to the people allowed to see them. They are not encrypted so that only you can read them.</p>
       </DocCard>
+      <DocCard title="What we keep about you">
+        <p>One cookie keeps you signed in. There are no ads, no analytics and no trackers. Your browser remembers how you sign in and any money links you made. Our server keeps your page, what people send you and the public half of your passkeys; the private half never leaves your device. Your connection&apos;s address is not stored: to limit trial money and network-fee help per connection, and to count page views, we keep only a scrambled fingerprint of it. Traffic passes through Vercel and Cloudflare, which see connection addresses as any host does.</p>
+      </DocCard>
       <DocCard title="A real name mark means one thing">
         <p>It means the account owns that .qie name on the chain right now. It does not mean we checked who the person is.</p>
       </DocCard>

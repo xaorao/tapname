@@ -1,11 +1,11 @@
-import { createHash } from "node:crypto";
 import { z } from "zod";
 import { getAddress, isAddress } from "viem";
-import { handle, HttpError } from "@/server/http";
+import { clientIp, handle, HttpError } from "@/server/http";
 import { syncReceipts } from "@/server/indexer";
 import { pageByWallet } from "@/server/pages";
 import { getSession, requireSession } from "@/server/session";
 import { audienceCsv, audienceOf, recordSeen, statsOf } from "@/server/stats";
+import { ipKey } from "@/server/ipkey";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -45,8 +45,8 @@ export async function POST(req: Request) {
     if (!page || (b.data.block && !page.blocks.some((x) => x.id === b.data.block))) return { ok: true };
     const s = await getSession();
     if (s && s.wallet.toLowerCase() === owner.toLowerCase()) return { ok: true };
-    const ip = (req.headers.get("x-forwarded-for") ?? "").split(",")[0].trim();
-    const visitor = createHash("sha256").update(`${ip}|${req.headers.get("user-agent") ?? ""}`).digest("hex").slice(0, 16);
+    // one visitor = one connection and browser; kept as a keyed fingerprint, never the address itself
+    const visitor = ipKey(`${clientIp(req)}|${req.headers.get("user-agent") ?? ""}`).slice(2, 18);
     recordSeen(owner, b.data.kind, b.data.kind === "view" ? "" : b.data.block, visitor);
     return { ok: true };
   });

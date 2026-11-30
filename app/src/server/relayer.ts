@@ -23,6 +23,7 @@ import { type UserOp, hasPaymaster } from "@/lib/userop";
 import { db, now } from "./db";
 import { env } from "./env";
 import { checkOperation, checkRate, type PolicyContext } from "./policy";
+import { ipKey } from "./ipkey";
 
 /** How long a sponsorship approval stays valid. Short, so an approval cannot be held and used later. */
 const SPONSOR_TTL = 180;
@@ -95,7 +96,7 @@ function usage(sender: Address, ip: string) {
   return {
     senderHour: count("sender = ? AND at > ?", sender.toLowerCase(), t - 3600),
     senderDay: count("sender = ? AND at > ?", sender.toLowerCase(), t - 86400),
-    ipHour: count("ip = ? AND at > ?", ip, t - 3600),
+    ipHour: count("ip = ? AND at > ?", ipKey(ip), t - 3600),
     allDay: count("at > ?", t - 86400),
   };
 }
@@ -103,7 +104,7 @@ function usage(sender: Address, ip: string) {
 function log(sender: Address, ip: string, kind: string, txHash?: Hex, gasCost?: bigint) {
   db()
     .prepare("INSERT INTO relay_log (sender, ip, kind, tx_hash, gas_cost, at) VALUES (?, ?, ?, ?, ?, ?)")
-    .run(sender.toLowerCase(), ip, kind, txHash ?? null, gasCost?.toString() ?? null, now());
+    .run(sender.toLowerCase(), ipKey(ip), kind, txHash ?? null, gasCost?.toString() ?? null, now());
 }
 
 /** Approve paying gas for an operation, if it is on the allow-list and within limits. */

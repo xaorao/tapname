@@ -3,6 +3,7 @@ import { DatabaseSync } from "node:sqlite";
 import { mkdirSync } from "node:fs";
 import { join } from "node:path";
 import { env } from "./env";
+import { ipKey } from "./ipkey";
 
 /**
  * The product's own data: pages, passkey records, notes and logs. It holds no keys and no money;
@@ -438,6 +439,12 @@ function migrate(d: DatabaseSync) {
   for (const [table, column, definition] of COLUMNS) {
     const has = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
     if (!has) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  }
+  // connection addresses written before they were kept as fingerprints
+  for (const table of ["trial_grants", "relay_log"]) {
+    const raw = d.prepare(`SELECT DISTINCT ip FROM ${table} WHERE ip NOT LIKE 'h:%' AND ip != 'unvouched'`).all() as { ip: string }[];
+    const set = d.prepare(`UPDATE ${table} SET ip = ? WHERE ip = ?`);
+    for (const { ip } of raw) set.run(ipKey(ip), ip);
   }
 }
 

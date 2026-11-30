@@ -7,6 +7,7 @@ import { centsToWei, getPrice } from "@/lib/price";
 import { db, now } from "./db";
 import { env } from "./env";
 import { HttpError } from "./http";
+import { ipKey } from "./ipkey";
 
 /** What a newcomer is given: enough for one $1 payment, plus a little for price movement. */
 const TRIAL_CENTS = 110;
@@ -30,7 +31,7 @@ export async function trialOffer(wallet: Address, ip: string): Promise<TrialOffe
   if (left === 0) return off("all the trial money has been given out");
   const d = db();
   if (d.prepare("SELECT 1 FROM trial_grants WHERE wallet = ?").get(wallet.toLowerCase())) return off("this account has had its trial money");
-  const today = (d.prepare("SELECT COUNT(*) AS n FROM trial_grants WHERE ip = ? AND at > ?").get(ip, now() - DAY) as { n: number }).n;
+  const today = (d.prepare("SELECT COUNT(*) AS n FROM trial_grants WHERE ip = ? AND at > ?").get(ipKey(ip), now() - DAY) as { n: number }).n;
   if (today >= env.floatPerIpDay() && !env.floatExemptIps().includes(ip)) return off("trial money was given to this connection today");
   const price = await getPrice();
   const amount = centsToWei(TRIAL_CENTS, price);
@@ -53,7 +54,7 @@ export function giveTrial(wallet: Address, ip: string): Promise<{ txHash: Hex; a
     const amount = centsToWei(TRIAL_CENTS, price);
     const client = createWalletClient({ chain: qie, transport: fallback(RPC_URLS.map((u) => http(u, { retryCount: 2 }))), account: privateKeyToAccount(key) });
     // Recorded before sending, so a crash cannot lead to a second grant; removed again if the send fails.
-    db().prepare("INSERT INTO trial_grants (wallet, ip, amount, tx_hash, at) VALUES (?, ?, ?, '', ?)").run(wallet.toLowerCase(), ip, amount.toString(), now());
+    db().prepare("INSERT INTO trial_grants (wallet, ip, amount, tx_hash, at) VALUES (?, ?, ?, '', ?)").run(wallet.toLowerCase(), ipKey(ip), amount.toString(), now());
     try {
       const txHash = await client.sendTransaction({ to: wallet, value: amount, type: "legacy" });
       const r = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 90_000 });

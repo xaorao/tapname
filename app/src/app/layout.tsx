@@ -9,6 +9,8 @@ const mochiy = Mochiy_Pop_One({ weight: "400", subsets: ["latin"], variable: "--
 const zen = Zen_Maru_Gothic({ weight: ["500", "700", "900"], subsets: ["latin"], variable: "--font-zen", display: "swap" });
 
 export const metadata: Metadata = {
+  // share previews (link cards on X, Telegram, WhatsApp) need absolute addresses on the public site
+  metadataBase: new URL((process.env.ORIGINS || "http://localhost:3210").split(",")[0]),
   title: { default: `${PRODUCT.name}: ${PRODUCT.tagline}`, template: `%s · ${PRODUCT.name}` },
   description: "One cute page for your links, treats and shop. People pay you by name with their face. No wallet app, no secret words, no gas.",
 };
