@@ -1,6 +1,0 @@
-{
-  "rewrites": [
-    { "source": "/", "destination": "https://breakdown-governments-transaction-logo.trycloudflare.com/" },
-    { "source": "/:path*", "destination": "https://breakdown-governments-transaction-logo.trycloudflare.com/:path*" }
-  ]
-}

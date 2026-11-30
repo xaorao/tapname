@@ -1,5 +1,7 @@
 # Public address
 
-A one-file Vercel project. It holds the product's fixed public address and forwards every request to the app,
-which runs elsewhere. `app/script/public.sh` writes `vercel.json` and redeploys this folder each time the app's
-tunnel address changes.
+A small Vercel project that holds the product's fixed public address and forwards every request to the app, which
+runs elsewhere. `middleware.js` forwards each request and vouches for the visitor's address with a secret the app
+checks, so limits such as one trial grant per connection cannot be dodged by writing a header. `app/script/public.sh`
+writes `origin.js` (the tunnel address and the secret) and `vercel.json`, then redeploys this folder each time the
+tunnel address changes. Neither generated file is committed.

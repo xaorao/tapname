@@ -33,6 +33,14 @@ const BLOCKS = [
 ];
 
 async function check(page: Page, where: string, phone: boolean) {
+  if (process.env.QA_INVENTORY) {
+    const els = await page.evaluate(() =>
+      Array.from(document.querySelectorAll<HTMLElement>("a[href], button, input, textarea, select, summary, [role=button], [role=radio], [role=tab]"))
+        .filter((el) => el.getBoundingClientRect().width > 0)
+        .map((el) => `${el.tagName.toLowerCase()}${el.getAttribute("type") ? ":" + el.getAttribute("type") : ""} | ${(el.getAttribute("aria-label") || el.textContent || el.getAttribute("placeholder") || el.getAttribute("name") || "").trim().replace(/\s+/g, " ").slice(0, 50)}`),
+    );
+    (await import("node:fs")).appendFileSync(process.env.QA_INVENTORY, JSON.stringify({ where, path: new URL(page.url()).pathname, els }) + "\n");
+  }
   const found = await page.evaluate((isPhone) => {
     const doc = document.documentElement;
     const spilled = Array.from(document.querySelectorAll<HTMLElement>("h1, h2, h3, p, span, a.btn, button.btn, .pill, label"))

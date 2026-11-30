@@ -25,6 +25,8 @@ export async function trialOffer(wallet: Address, ip: string): Promise<TrialOffe
   const left = Math.max(0, env.floatMaxGrants() - used());
   const off = (reason: string): TrialOffer => ({ available: false, cents: TRIAL_CENTS, left, reason });
   if (!key) return off("not offered on this site");
+  // Real visitors always come through the public address, which vouches for them; anything else gets nothing.
+  if (ip === "unvouched") return off("open the site at its public address to get it");
   if (left === 0) return off("all the trial money has been given out");
   const d = db();
   if (d.prepare("SELECT 1 FROM trial_grants WHERE wallet = ?").get(wallet.toLowerCase())) return off("this account has had its trial money");

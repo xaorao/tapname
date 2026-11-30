@@ -12,6 +12,12 @@ PORT=3300
 SECRETS="../.secrets/mainnet.env"
 [ -f "$SECRETS" ] || { echo "missing $SECRETS" >&2; exit 1; }
 set -a; . "$SECRETS"; set +a
+# the secret the public front door uses to vouch for a visitor's address; made once and kept with the other keys
+if [ -z "${MAINNET_FRONT_DOOR_SECRET:-}" ]; then
+  MAINNET_FRONT_DOOR_SECRET=$(openssl rand -hex 32)
+  printf '\nMAINNET_FRONT_DOOR_SECRET=%s\n' "$MAINNET_FRONT_DOOR_SECRET" >> "$SECRETS"
+fi
+export FRONT_DOOR_SECRET="$MAINNET_FRONT_DOOR_SECRET"
 export NEXT_PUBLIC_DEPLOYMENT=mainnet NEXT_DIST_DIR=.next-public
 unset NEXT_PUBLIC_NETWORK NEXT_PUBLIC_RPC_URLS || true
 export RELAYER_KEY="$MAINNET_RELAYER_KEY" SPONSOR_KEY="$MAINNET_SPONSOR_KEY" SESSION_SECRET="$MAINNET_SESSION_SECRET"
@@ -41,6 +47,10 @@ done
 until curl -s -o /dev/null -m 10 "$TUNNEL/"; do sleep 2; done
 
 cd ../hosting/proxy
+# The middleware forwards every request and vouches for the visitor; the rewrites are kept only as a fallback, and a
+# request that arrives through them is not vouched for, so it is counted as one shared visitor.
+printf 'export const ORIGIN = "%s";\nexport const SECRET = "%s";\n' "$TUNNEL" "$FRONT_DOOR_SECRET" > origin.js
+chmod 600 origin.js
 printf '{\n  "rewrites": [\n    { "source": "/", "destination": "%s/" },\n    { "source": "/:path*", "destination": "%s/:path*" }\n  ]\n}\n' "$TUNNEL" "$TUNNEL" > vercel.json
 vercel deploy --prod --yes > /tmp/tapname-vercel.log 2>&1 || { cat /tmp/tapname-vercel.log >&2; exit 1; }
 echo "public: https://$PUBLIC_HOST  ->  $TUNNEL  ->  localhost:$PORT"
