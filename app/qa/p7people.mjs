@@ -299,3 +299,22 @@ if (stage === "stream") {
   await matrix(g, L, "/send/stream", "stream-stopped");
   await g.ctx.close();
 }
+
+if (stage === "linkback") {
+  const f = await person(FAN, { size: "desktop", theme: "dark" });
+  await passkey(f);
+  const fw = (await me(f.page)).wallet;
+  await step(f, L, "the fan makes another link and takes it back before anyone collects it", async () => {
+    await f.page.goto(`${BASE}/send`);
+    await f.page.getByRole("button", { name: "Link", exact: true }).click();
+    await keypad(f.page, ["0", ".", "5"]);
+    await f.page.getByRole("button", { name: /Make a \$0\.50 link/ }).click();
+    await f.page.getByTestId("money-link").waitFor({ timeout: 120_000 });
+    const f0 = await bal(fw);
+    await f.page.getByRole("button", { name: "Take it back" }).first().click();
+    await f.page.getByTestId("open-link").waitFor({ state: "detached", timeout: 120_000 });
+    const back = (await bal(fw)) - f0;
+    return back > 0n ? { note: `fan +${qie(back)} QIE back` } : { ok: false, note: "nothing came back" };
+  });
+  await f.ctx.close();
+}

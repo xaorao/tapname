@@ -60,6 +60,14 @@ export function forgetLink(address: Address) {
  */
 const COLLECT_GAS = 100_000n;
 
+/**
+ * Put into a link on top of the amount, so collecting it costs the receiver nothing: the link pays its own network
+ * fee out of this, and the receiver gets at least the amount the sender chose. What is not used stays as dust.
+ */
+export async function collectAllowance(): Promise<bigint> {
+  return (COLLECT_GAS * (await publicClient.getGasPrice()) * 12n) / 10n;
+}
+
 /** What can still be collected from a link: zero once it has been collected or taken back. */
 export async function waitingAt(address: Address): Promise<bigint> {
   const [b, gasPrice] = await Promise.all([publicClient.getBalance({ address }), publicClient.getGasPrice()]);

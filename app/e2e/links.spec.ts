@@ -26,6 +26,9 @@ test("a money link pays someone who has no account, once, and can be taken back"
   await page.goto("/send");
   await page.getByRole("button", { name: "Link", exact: true }).click();
   await page.getByRole("button", { name: "2", exact: true }).click();
+  // the $2 the sender chose, in QIE, once the price is in
+  await expect.poll(async () => BigInt((await page.getByTestId("amount-note").getAttribute("data-wei")) ?? "0")).toBeGreaterThan(0n);
+  const chosen = BigInt((await page.getByTestId("amount-note").getAttribute("data-wei"))!);
   await page.getByRole("button", { name: /Make a \$2 link/ }).click();
   const link = (await page.getByTestId("money-link").textContent({ timeout: 60_000 }))!;
   expect(link).toMatch(/\/c#[0-9a-f]{64}$/);
@@ -46,7 +49,8 @@ test("a money link pays someone who has no account, once, and can be taken back"
   await expect(friend.getByRole("heading", { name: "It is yours!" })).toBeVisible({ timeout: 60_000 });
   const friendWallet = (await friend.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet)) as Address;
   const got = await pub.getBalance({ address: friendWallet });
-  expect(got > (waiting * 99n) / 100n).toBe(true); // all of it, less a tiny network fee
+  // the whole amount the sender chose: the link's network fee was added on top when it was made
+  expect(got >= chosen).toBe(true);
   expect(await pub.getBalance({ address: linkAddress as Address })).toBeLessThan(parseEther("0.001"));
   await friend.screenshot({ path: `e2e/shots/${info.project.name}/32-collected.png`, fullPage: true });
 

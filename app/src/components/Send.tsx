@@ -8,7 +8,7 @@ import { checkoutAbi, erc20Abi } from "@/lib/abi";
 import { api } from "@/lib/account";
 import { publicClient } from "@/lib/chain";
 import { ADDR, CHECKOUT } from "@/lib/config";
-import { type SavedLink, forgetLink, linkUrl, newGiftLink, saveLink, savedLinks, sweep, waitingAt } from "@/lib/giftlink";
+import { type SavedLink, collectAllowance, forgetLink, linkUrl, newGiftLink, saveLink, savedLinks, sweep, waitingAt } from "@/lib/giftlink";
 import { shortAddress } from "@/lib/format";
 import { newSalt, noteHash } from "@/lib/note";
 import { type Price, centsToWei, formatQie, formatUsd, getPrice, weiToCents } from "@/lib/price";
@@ -104,7 +104,8 @@ export function Send({ account }: { account: Account }) {
     try {
       const l = newGiftLink();
       saveLink(l); // saved first: if anything fails after the money moves, the sender can still take it back
-      await sendCalls(account, [{ target: l.address, value: wei, data: "0x" }], setStage);
+      // the link's own network fee is added on top, so the receiver gets the whole amount
+      await sendCalls(account, [{ target: l.address, value: wei + (await collectAllowance()), data: "0x" }], setStage);
       setStage("idle");
       setMade(linkUrl(window.location.origin, l));
       setAmount("");
@@ -253,7 +254,7 @@ export function Send({ account }: { account: Account }) {
 
       <div className="stack center" style={{ alignItems: "center", gap: 2 }}>
         <span className="display" style={{ fontSize: 54, lineHeight: 1.1 }} aria-live="polite" data-testid="amount">{shown}</span>
-        <span className="small muted">
+        <span className="small muted" data-testid="amount-note" data-wei={wei.toString()}>
           {mode === "link"
             ? wei > 0n ? `${formatQie(wei)} QIE goes into the link` : "Send money to someone who has no account yet"
             : !isPay
