@@ -4,7 +4,7 @@ import { receiptsAbi } from "@/lib/abi";
 import { publicClient } from "@/lib/chain";
 import { ADDR } from "@/lib/config";
 import { normaliseHandle } from "@/lib/handle";
-import { syncReceipts, totalsOf } from "./indexer";
+import { TRUSTED_SOURCES, syncReceipts, totalsOf } from "./indexer";
 import { rememberName } from "./labels";
 import { qieNameOwner } from "./names";
 import { passStatus } from "./qiepass";
@@ -17,7 +17,7 @@ export type Profile = {
   qieName: string | null;
   payee: Address;
   page: Page | null;
-  /** Payments this account has received through the checkout, read from the chain. */
+  /** Payments this account has received, each with a receipt from one of our contracts, read from the chain. */
   received: number;
   supporters: number;
   /** True only when QIE Pass answered, just now or within the hour, that a checked person holds this account. */
@@ -59,9 +59,11 @@ export async function lookup(segment: string): Promise<Lookup> {
   }
 
   await syncReceipts().catch(() => undefined);
-  const received = await publicClient
-    .readContract({ address: ADDR.receipts, abi: receiptsAbi, functionName: "receivedCount", args: [ADDR.checkout, payee] })
-    .catch(() => 0n);
+  // every payment with a receipt: through the checkout, and released from a locked box, a campaign or paying over time
+  const counts = await Promise.all(
+    TRUSTED_SOURCES.map((source) => publicClient.readContract({ address: ADDR.receipts, abi: receiptsAbi, functionName: "receivedCount", args: [source, payee] }).catch(() => 0n)),
+  );
+  const received = counts.reduce((n, c) => n + c, 0n);
   const verifiedPerson = (await passStatus(payee, qieName)) === "verified";
   return { profile: { slug, qieName, payee, page, received: Number(received), supporters: totalsOf(payee).supporters, verifiedPerson } };
 }

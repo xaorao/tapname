@@ -55,7 +55,7 @@ export default async function RecapPage({ params, searchParams }: Props) {
             <span className="small strong">to {plural(x.gave.people, "person", "people")}, in {plural(x.gave.payments, "payment")}, across {plural(x.gave.months, "month")}</span>
             {x.gave.top && (
               <span className="pill bg-butter" style={{ alignSelf: "flex-start", whiteSpace: "normal" }}>
-                Biggest fan of {x.gave.top.slug ? <Link href={`/${x.gave.top.slug}`} className="strong" style={{ marginLeft: 4 }}>{x.gave.top.who}</Link> : <strong style={{ marginLeft: 4 }}>{x.gave.top.who}</strong>} · {x.gave.top.level}
+                Biggest fan of {x.gave.top.slug ? <Link href={`/${x.gave.top.slug}`} className="strong" style={{ marginLeft: 4 }}>{x.gave.top.who}</Link> : <strong style={{ marginLeft: 4 }}>{x.gave.top.who}</strong>} · {x.gave.top.level || `${formatUsd(x.gave.top.cents)} given`}
               </span>
             )}
           </section>

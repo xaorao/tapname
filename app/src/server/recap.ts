@@ -40,7 +40,7 @@ export async function recapOf(wallet: Address, year: number): Promise<Recap> {
       cents: given.reduce((n, g) => n + g.cents, 0),
       payments: given.length,
       people: byPayee.size,
-      top: top ? { who: labelFor(top[0]), slug: slugOf(top[0]), cents: top[1], level: standing(top[1]).name } : null,
+      top: top ? { who: labelFor(top[0]), slug: slugOf(top[0]), cents: top[1], level: standing(top[1]).level > 0 ? standing(top[1]).name : "" } : null,
       months: new Set(given.map((g) => new Date(g.time * 1000).getUTCMonth())).size,
     },
     got: { cents: got.reduce((n, g) => n + g.cents, 0), payments: got.length, people: new Set(got.map((g) => g.payer)).size, bestMonth: got.length ? MONTHS[best] : null },
