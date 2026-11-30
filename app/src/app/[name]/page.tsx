@@ -7,6 +7,7 @@ import { PRODUCT } from "@/lib/config";
 import { publicWallOf, raisedFor, totalsOf } from "@/server/indexer";
 import { labelFor } from "@/server/labels";
 import { lookup } from "@/server/profile";
+import { campaignRow } from "@/server/campaigns";
 
 export const dynamic = "force-dynamic";
 
@@ -39,7 +40,8 @@ export default async function NamePage({ params }: Props) {
         displayName={page?.displayName ?? profile.slug}
         bio={page?.bio ?? (page ? "" : "This name has not set up a page yet. You can still pay it.")}
         theme={page?.theme ?? "ichigo"}
-        blocks={page?.blocks ?? defaultBlocks().map((b) => ({ ...b, id: "direct", title: `Send ${profile.slug} money` }))}
+        // a campaign is shown once it has started on the chain; before that there is nothing a visitor can do with it
+        blocks={page ? page.blocks.filter((b) => b.type !== "campaign" || campaignRow(profile.payee, b.id)) : defaultBlocks().map((b) => ({ ...b, id: "direct", title: `Send ${profile.slug} money` }))}
         received={profile.received}
         supporters={profile.supporters}
         wall={wall}
