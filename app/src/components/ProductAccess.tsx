@@ -7,6 +7,7 @@ import { api, useAccount } from "@/lib/account";
 import { formatUsd } from "@/lib/price";
 import { CopyButton } from "./CopyButton";
 import { Icon } from "./Icon";
+import { GiftBox } from "./GiftBox";
 import { Reviews } from "./Reviews";
 
 type Reply = {
@@ -82,6 +83,7 @@ export function ProductAccess({ owner, slug, blockId, price, flexible, ready, cl
         {reply.kind === "parcel" && a.why === "owner" && <Link href="/app/orders" className="btn block">See parcels to send</Link>}
         {!reply.ready && <p className="small">Nothing is attached to this product yet.</p>}
         {a.receiptId && <Link href={`/r/${a.receiptId}`} className="small strong">See your receipt</Link>}
+        {a.why === "bought" && a.receiptId && reply.kind !== "parcel" && <GiftBox receiptId={a.receiptId} />}
       </section>
       </>
     );

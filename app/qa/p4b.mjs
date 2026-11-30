@@ -165,12 +165,17 @@ if (only === "all" || only === "gift") {
   const giver = await buyer("p4fan4", 4.0);
   const receiverWallet = JSON.parse(readFileSync(`${EV}/notes/fan1.json`, "utf8")).wallet;
   await step(giver, L, "a fan buys the sticker pack and gives it to a friend", async () => {
-    await giver.page.goto(`${BASE}/${handle}/pay?block=${sticker}`);
-    await giver.page.getByRole("button", { name: /Smile to pay \$0\.60/ }).click();
-    await giver.fund();
-    await giver.page.getByRole("button", { name: /Smile to pay \$0\.60/ }).click();
-    await giver.page.getByRole("heading", { name: "Paid! Yay!" }).waitFor({ timeout: 120_000 });
     await giver.page.goto(`${BASE}/${handle}/p/${sticker}`);
+    const owns = await giver.page.getByTestId("unlocked").waitFor({ timeout: 15_000 }).then(() => true, () => false);
+    if (!owns) {
+      await giver.page.goto(`${BASE}/${handle}/pay?block=${sticker}`);
+      await giver.page.getByRole("button", { name: /Smile to pay \$0\.60/ }).click();
+      await giver.fund();
+      await giver.page.getByRole("button", { name: /Smile to pay \$0\.60/ }).click();
+      await giver.page.getByRole("heading", { name: "Paid! Yay!" }).waitFor({ timeout: 120_000 });
+      await giver.page.goto(`${BASE}/${handle}/p/${sticker}`);
+      await giver.page.getByTestId("unlocked").waitFor({ timeout: 60_000 });
+    }
     await giver.page.getByRole("button", { name: "Is this a gift? Give it to someone" }).click();
     await giver.page.getByPlaceholder("their name, or 0x address").fill(receiverWallet);
     await giver.page.getByRole("button", { name: "Give it" }).click();
