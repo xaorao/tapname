@@ -66,7 +66,8 @@ export async function send(from, to, wei, why) {
   // "all": everything except what the transfer's own gas costs, with room to spare
   if (wei === "all") {
     const price = await pub.getGasPrice();
-    wei = (await bal(wallets[from].address)) - 21_000n * price * 3n;
+    // keep a little back for this wallet's own later network fees (token transfers need more than 21,000 gas)
+    wei = (await bal(wallets[from].address)) - 21_000n * price * 3n - 10n ** 16n;
     if (wei <= 0n) throw new Error(`${from} has nothing to send`);
   }
   const hash = await client.sendTransaction({ to, value: wei, type: "legacy" });

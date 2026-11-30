@@ -111,11 +111,11 @@ export async function currentAddress(p: Provider): Promise<Address | null> {
   return a?.[0] ?? null;
 }
 
-export async function sendTransaction(p: Provider, tx: { from: Address; to: Address; value: bigint; data: Hex }): Promise<Hex> {
+export async function sendTransaction(p: Provider, tx: { from: Address; to: Address; value: bigint; data: Hex; gas?: bigint }): Promise<Hex> {
   try {
     return (await p.request({
       method: "eth_sendTransaction",
-      params: [{ from: tx.from, to: tx.to, value: `0x${tx.value.toString(16)}`, data: tx.data }],
+      params: [{ from: tx.from, to: tx.to, value: `0x${tx.value.toString(16)}`, data: tx.data, ...(tx.gas ? { gas: `0x${tx.gas.toString(16)}` } : {}) }],
     })) as Hex;
   } catch (e) {
     throw explain(e, "Your wallet did not send it. No money moved.");

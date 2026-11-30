@@ -130,7 +130,7 @@ export async function testnetTransferName(name: string, to: Address) {
 export async function addTestWallet(context: BrowserContext, key: `0x${string}`) {
   const account = privateKeyToAccount(key);
   const client = createWalletClient({ chain, transport: friendTransport, account });
-  const state = { sayNo: false, asked: [] as { method: string; text?: string; to?: string; value?: bigint }[] };
+  const state = { sayNo: false, asked: [] as { method: string; text?: string; to?: string; value?: bigint; gas?: bigint }[] };
   await context.exposeFunction("__tnWallet", async (method: string, params: unknown[]) => {
     try {
       switch (method) {
@@ -148,10 +148,11 @@ export async function addTestWallet(context: BrowserContext, key: `0x${string}`)
           return { result: await account.signMessage({ message: { raw } }) };
         }
         case "eth_sendTransaction": {
-          const tx = params[0] as { to: Address; value?: string; data?: `0x${string}` };
-          state.asked.push({ method, to: tx.to, value: BigInt(tx.value ?? "0x0") });
+          const tx = params[0] as { to: Address; value?: string; data?: `0x${string}`; gas?: string };
+          state.asked.push({ method, to: tx.to, value: BigInt(tx.value ?? "0x0"), gas: tx.gas ? BigInt(tx.gas) : undefined });
           if (state.sayNo) return { error: { code: 4001, message: "User rejected the request." } };
-          return { result: await client.sendTransaction({ to: tx.to, value: BigInt(tx.value ?? "0x0"), data: tx.data, ...(TESTNET ? { type: "legacy" as const } : {}) }) };
+          // like a real wallet, use the gas limit the page asked for when it gives one
+          return { result: await client.sendTransaction({ to: tx.to, value: BigInt(tx.value ?? "0x0"), data: tx.data, ...(tx.gas ? { gas: BigInt(tx.gas) } : {}), ...(TESTNET ? { type: "legacy" as const } : {}) }) };
         }
         default:
           return { error: { code: 4200, message: `${method} is not supported` } };

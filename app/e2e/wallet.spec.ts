@@ -146,6 +146,36 @@ test("QIE Wallet: a newcomer pays from the pay screen in one go", async ({ page,
   expect(w.state.asked.map((a) => a.method)).toEqual(["personal_sign", "eth_sendTransaction"]);
 });
 
+test("QIE Wallet: the payment carries its own gas limit, and a wallet that cannot pay the network fee is stopped before it is asked", async ({ page, context, problems, shot }) => {
+  void problems;
+  test.setTimeout(180_000);
+  const w = await addTestWallet(context, generatePrivateKey());
+  await sendQie(w.address, "100");
+  await page.goto("/anish.qie/pay?amount=300");
+  await page.getByRole("button", { name: "Pay with QIE Wallet" }).click();
+  await expect(page.getByRole("heading", { name: "Paid! Yay!" })).toBeVisible({ timeout: 90_000 });
+  const tx = w.state.asked.find((a) => a.method === "eth_sendTransaction")!;
+  expect(tx.gas, "the page tells the wallet how much gas the payment needs").toBeGreaterThan(21_000n);
+
+  // a second wallet holding exactly the price and nothing for the fee
+  const page2 = await context.newPage();
+  await page2.goto("/anish.qie/pay?amount=300");
+  const total = (await page2.getByTestId("total").textContent())!.replace(/[^0-9.]/g, "");
+  await page2.close();
+  const ctx2 = await context.browser()!.newContext({ viewport: { width: 412, height: 915 } });
+  const w2 = await addTestWallet(ctx2, generatePrivateKey());
+  await sendQie(w2.address, total);
+  const p2 = await ctx2.newPage();
+  await p2.goto("/anish.qie/pay?amount=300");
+  await p2.getByRole("button", { name: "Pay with QIE Wallet" }).click();
+  const alert = p2.locator('[role="alert"]:not(#__next-route-announcer__)').filter({ hasText: /\S/ });
+  await expect(alert).toContainText(/network fee/, { timeout: 60_000 });
+  await expect(alert).toContainText(/Nothing was sent|not hold enough/);
+  expect(w2.state.asked.filter((a) => a.method === "eth_sendTransaction"), "the wallet is never asked to send a payment that would fail").toHaveLength(0);
+  await shot("266-wallet-cannot-pay-fee");
+  await ctx2.close();
+});
+
 /** A wallet that holds a `.qie` name puts its page at that name; a wallet that does not is refused. */
 test("QIE Wallet: a wallet that owns a .qie name claims its page there, and nobody else can", async ({ page, context, browser, problems, expected, shot }, info) => {
   void problems;

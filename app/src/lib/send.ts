@@ -140,9 +140,30 @@ async function sendFromWallet(from: Address, calls: Call[], onStage?: (stage: "a
       const text = /insufficient|exceeds the balance/i.test(why) ? "Your wallet does not hold enough QIE for this and its gas." : `This would not go through${i > 0 ? "" : ", so nothing was sent"}.${why ? ` (${why})` : ""}`;
       throw new SendError(i > 0 ? `${text} ${partDone(i, calls.length)}` : text, "prepare", receiptIds, i);
     }
+    // The network fee is paid from the wallet. Work it out here, without a price, so the figure is what the call
+    // needs and not what the wallet happens to be able to afford (a node caps its estimate at the balance, and a
+    // payment sent with that cap runs out of gas and still costs the fee). Then make sure the wallet can pay it.
+    let gas: bigint;
+    try {
+      const [estimate, price, balance] = await Promise.all([
+        publicClient.estimateGas({ account: from, to: call.target, value: call.value, data: call.data }),
+        publicClient.getGasPrice(),
+        publicClient.getBalance({ address: from }),
+      ]);
+      // The node's estimate has come in too low for an exchange swap (135,230 estimated; it needed more). QIE charges
+      // at least half the limit whatever is used, so a limit of twice the estimate costs about the estimate itself.
+      gas = estimate * 2n;
+      if (balance < call.value + gas * price) {
+        const text = call.value > 0n ? "Your wallet does not hold enough QIE for this and its network fee." : "Your wallet needs a little QIE for the network fee, which is under one cent.";
+        throw new SendError(i > 0 ? `${text} ${partDone(i, calls.length)}` : `${text} Nothing was sent.`, "prepare", receiptIds, i);
+      }
+    } catch (e) {
+      if (e instanceof SendError) throw e;
+      throw new SendError(i > 0 ? `This would not go through. ${partDone(i, calls.length)}` : "This would not go through, so nothing was sent.", "prepare", receiptIds, i);
+    }
     onStage?.("approve");
     try {
-      txHash = await sendTransaction(provider, { from, to: call.target, value: call.value, data: call.data });
+      txHash = await sendTransaction(provider, { from, to: call.target, value: call.value, data: call.data, gas });
     } catch (e) {
       throw new SendError(i > 0 ? `${(e as Error).message.replace(" Nothing happened.", "").replace(" No money moved.", "")} ${partDone(i, calls.length)}` : (e as Error).message, "sign", receiptIds, i);
     }
