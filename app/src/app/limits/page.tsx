@@ -38,7 +38,7 @@ export default function Limits() {
         <p>If a campaign reaches its goal, the creator gets the money. Nothing holds it back until they deliver. A creator can also pledge to their own campaign from another account to reach the goal. Every pledge is public, so you can look before you back.</p>
       </DocCard>
       <DocCard title="Some limits are kept by our server, not the chain">
-        <p>Seat limits, buyer limits, event capacity and licence keys are counted by our server when someone pays. Two people paying in the same instant for the last place can both get it. The money itself is never affected.</p>
+        <p>Seat limits, buyer limits, event capacity, licence keys and booking times are kept by our server. A booking time is held for the first person who starts paying, and anyone else is told it was taken before they pay. For the other limits, two people paying in the same instant for the last place can both get it, as can two people paying from their own QIE Wallets for the same time. The money itself is never affected.</p>
       </DocCard>
       <DocCard title="Nothing renews by itself">
         <p>There are no automatic monthly charges. A membership runs for the months paid for and then ends unless the member pays again. We send no reminders yet: there are no emails or push messages. Payments to you show in the app as they arrive.</p>

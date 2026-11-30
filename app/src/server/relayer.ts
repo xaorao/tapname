@@ -25,6 +25,8 @@ import { env } from "./env";
 import { checkOperation, checkRate, type PolicyContext } from "./policy";
 import { ipKey } from "./ipkey";
 import { enqueueTrace } from "./activity";
+import { holdSlots } from "./slotholds";
+import { decodeCalls } from "@/lib/userop";
 
 /** How long a sponsorship approval stays valid. Short, so an approval cannot be held and used later. */
 const SPONSOR_TTL = 180;
@@ -116,6 +118,8 @@ export async function sponsor(op: UserOp, ip: string): Promise<{ paymasterAndDat
   const verdict = checkOperation(op, await policyContext());
   if (!verdict.ok) throw new RelayError(verdict.reason, 403);
   await assertGenuineAccount(op);
+  // a booking time already taken, or being paid for by someone else right now, is refused before anything is signed
+  holdSlots(op.sender, decodeCalls(op.callData));
   const rate = checkRate(usage(op.sender, ip));
   if (!rate.ok) throw new RelayError(rate.reason, 429);
 

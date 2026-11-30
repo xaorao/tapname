@@ -459,7 +459,12 @@ function migrate(d: DatabaseSync) {
     PRIMARY KEY (tx_hash, idx)
   );
   CREATE INDEX IF NOT EXISTS moves_sender ON moves (sender);
-  CREATE INDEX IF NOT EXISTS moves_receiver ON moves (receiver);`);
+  CREATE INDEX IF NOT EXISTS moves_receiver ON moves (receiver);
+  CREATE TABLE IF NOT EXISTS slot_holds (
+    ref    TEXT PRIMARY KEY,
+    sender TEXT NOT NULL,
+    until  INTEGER NOT NULL
+  );`);
   // connection addresses written before they were kept as fingerprints
   for (const table of ["trial_grants", "relay_log"]) {
     const raw = d.prepare(`SELECT DISTINCT ip FROM ${table} WHERE ip NOT LIKE 'h:%' AND ip != 'unvouched'`).all() as { ip: string }[];
