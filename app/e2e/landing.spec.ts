@@ -55,3 +55,9 @@ test("landing: live numbers match the chain, both name boxes work, and the proof
   await expect(page.getByRole("heading", { name: "Sign in" })).toBeVisible();
   await expect(page.getByText("Welcome back")).toHaveCount(0);
 });
+
+test("tapping the picture of the demo page opens the real demo page", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("link", { name: "Open our demo page" }).click();
+  await expect(page).toHaveURL(/\/momo$|\/[a-z0-9]+$/);
+});

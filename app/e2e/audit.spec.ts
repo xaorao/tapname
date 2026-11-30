@@ -74,12 +74,66 @@ async function check(page: Page, where: string, phone: boolean) {
   const axe = await new AxeBuilder({ page }).withTags(["wcag2a", "wcag2aa"]).analyze();
   const serious = axe.violations.filter((v) => v.impact === "critical" || v.impact === "serious").map((v) => `${v.id}: ${v.nodes.length}× e.g. ${v.nodes[0].html.slice(0, 110)}`);
   expect.soft(serious, `${where}: accessibility`).toEqual([]);
+  if (process.env.QA_CLICK_ALL) await pressEverything(page, where);
+}
+
+/**
+ * Uses every control on the screen once, each from a fresh load of the screen: a link is followed, a button pressed,
+ * a box typed into, a box ticked, a menu changed. What happened is written down, and a control that throws a script
+ * error, leads to a server error or does nothing a person could notice is reported. Controls that end or remove
+ * something (delete, remove, sign out, cancel and refund) are left to the journeys that exercise them deliberately.
+ */
+async function pressEverything(page: Page, where: string) {
+  const fs = await import("node:fs");
+  const url = page.url();
+  // Ends or removes something, or changes what later screens show (hiding, moving, publishing): left to the journeys
+  // that exercise it on purpose, so every later screen is still there to be checked.
+  const SKIP = /delete|remove|sign out|leave|cancel and|decline|stop the stream|give it back|take it back|i cannot come|^(hide|show|move) |unpin|^pin$|make (it )?private|hide from discover|delete this/i;
+  const count = await page.locator("a[href], button, input, textarea, select, summary").count();
+  for (let i = 0; i < count; i++) {
+    await page.goto(url);
+    await page.waitForLoadState("networkidle").catch(() => undefined);
+    const el = page.locator("a[href], button, input, textarea, select, summary").nth(i);
+    if (!(await el.isVisible().catch(() => false))) continue;
+    const info = await el.evaluate((e) => ({ tag: e.tagName.toLowerCase(), type: e.getAttribute("type") ?? "", label: ((e.getAttribute("aria-label") || e.textContent || e.getAttribute("placeholder") || (e as HTMLInputElement).name || "") as string).trim().replace(/\s+/g, " ").slice(0, 60), href: e.getAttribute("href") ?? "", disabled: (e as HTMLButtonElement).disabled ?? false }));
+    const errors: string[] = [];
+    const onErr = (e: Error) => errors.push(e.message.slice(0, 120));
+    const onRes = (r: import("@playwright/test").Response) => { if (r.status() >= 500) errors.push(`${r.status()} ${r.url().slice(0, 80)}`); };
+    page.on("pageerror", onErr);
+    page.on("response", onRes);
+    let did = "";
+    try {
+      if (SKIP.test(info.label)) did = "left to its journey";
+      else if (info.disabled) did = "disabled here";
+      else if (info.tag === "a") {
+        if (/^(https?:)?\/\//.test(info.href) && !info.href.includes("localhost")) {
+          did = `outside link ${info.href.slice(0, 60)} (${(await page.request.head(info.href).catch(() => null))?.status() ?? "unreached"})`;
+        } else {
+          const [popup] = await Promise.all([page.context().waitForEvent("page", { timeout: 1500 }).catch(() => null), el.click({ timeout: 5000 })]);
+          await page.waitForLoadState("domcontentloaded").catch(() => undefined);
+          did = popup ? `opened ${popup.url().slice(0, 60)}` : `went to ${page.url().replace(/^https?:\/\/[^/]+/, "").slice(0, 60)}`;
+          await popup?.close();
+        }
+      } else if (info.tag === "input" && /checkbox|radio/.test(info.type)) { await el.click({ timeout: 5000 }); did = "ticked"; }
+      else if (info.tag === "input" && /file/.test(info.type)) { await el.setInputFiles({ name: "test.txt", mimeType: "text/plain", buffer: Buffer.from("test") }); did = "file chosen"; }
+      else if (info.tag === "input" || info.tag === "textarea") { await el.fill(/number|decimal/.test(info.type) ? "1" : "test words"); did = "typed into"; }
+      else if (info.tag === "select") { const opts = await el.locator("option").count(); if (opts > 1) await el.selectOption({ index: opts - 1 }); did = `chose option ${opts}`; }
+      else { await el.click({ timeout: 5000 }); await page.waitForTimeout(400); did = "pressed"; }
+    } catch (e) {
+      did = `could not use: ${(e as Error).message.split("\n")[0].slice(0, 80)}`;
+    }
+    page.off("pageerror", onErr);
+    page.off("response", onRes);
+    fs.appendFileSync(process.env.QA_CLICK_ALL!, JSON.stringify({ where, i, ...info, did, errors }) + "\n");
+    expect.soft(errors, `${where}: using "${info.label}" broke something`).toEqual([]);
+  }
+  await page.goto(url);
 }
 
 for (const scheme of ["light", "dark"] as const) {
   test(`polish audit of every screen with real content (${scheme})`, async ({ page, context, browser, problems }, info) => {
     void problems;
-    test.setTimeout(420_000);
+    test.setTimeout(process.env.QA_CLICK_ALL ? 4 * 3600_000 : 420_000);
     const phone = info.project.name === "phone";
     const dir = `e2e/shots/audit-${info.project.name}-${scheme}`;
     mkdirSync(dir, { recursive: true });
@@ -230,7 +284,7 @@ test("the pay screen can be used with a keyboard alone, and focus is always visi
  */
 test("polish audit of screens filled with real activity, and at 320px wide", async ({ page, context, browser, problems }, info) => {
   void problems;
-  test.setTimeout(420_000);
+  test.setTimeout(process.env.QA_CLICK_ALL ? 4 * 3600_000 : 420_000);
   const phone = info.project.name === "phone";
   const dir = `e2e/shots/audit-${info.project.name}-filled`;
   mkdirSync(dir, { recursive: true });

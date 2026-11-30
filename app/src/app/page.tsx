@@ -73,6 +73,8 @@ export default async function Landing() {
             <span className="pill bg-pink-soft" style={{ fontSize: 14, padding: "4px 14px" }}>1% fee, nothing hidden</span>
           </div>
         </div>
+        {/* a picture of our demo page: tapping anywhere on it opens the real one */}
+        <div style={{ position: "relative" }}>
         <div className="l-mock" aria-hidden="true" inert>
           <div className="l-blob" />
           <div className="l-mock-phone bob">
@@ -94,6 +96,9 @@ export default async function Landing() {
           </div>
           <div className="l-bubble bg-mint" style={{ right: 0, top: 28, borderRadius: "20px 20px 20px 4px", transform: "rotate(4deg)" }}>one smile to pay</div>
           <div className="l-bubble bg-butter" style={{ left: 0, bottom: 40, borderRadius: "20px 20px 4px 20px", transform: "rotate(-5deg)" }}>arrives in seconds</div>
+        </div>
+        {/* laid over the picture rather than wrapped round it: the picture holds links of its own */}
+        <Link href={`/${demo?.slug ?? "momo"}`} aria-label="Open our demo page" style={{ position: "absolute", inset: 0, zIndex: 2, borderRadius: 32 }} />
         </div>
         {demo && (
           <p className="l-demo-link">
