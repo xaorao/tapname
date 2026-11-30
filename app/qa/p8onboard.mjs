@@ -29,6 +29,8 @@ await show();
 for (const a of process.argv.slice(2)) {
   const [kind, ...rest] = a.split(":");
   if (kind === "click") await tab.getByText(rest.join(":"), { exact: false }).first().click();
+  if (kind === "button") await tab.getByRole("button", { name: rest.join(":"), exact: true }).first().click();
+  if (kind === "goto") await tab.goto(`chrome-extension://${id}/popup.html#${rest.join(":")}`);
   if (kind === "fill") await tab.locator("input, textarea").nth(Number(rest[0])).fill(rest.slice(1).join(":"));
   if (kind === "phrase") {
     const words = env.QA_WALLET_MNEMONIC.split(/\s+/);

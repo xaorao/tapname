@@ -224,5 +224,37 @@ if (stage === "paid") {
   });
 }
 
+if (stage === "again") {
+  await step(w, L, "the wallet user signs out from the Me screen, and is signed out", async () => {
+    await site.goto(`${BASE}/app/keys`);
+    await site.getByRole("button", { name: "Sign out" }).first().click();
+    await site.waitForTimeout(3000);
+    const me = await site.evaluate(async () => (await (await fetch("/api/account/me")).json()).account);
+    return !me ? { note: "signed out" } : { ok: false, note: "still signed in" };
+  });
+  await step(w, L, "and signs back in with the wallet, landing on the same account and page", async () => {
+    await openSignIn();
+    const a = await popup("sign-again");
+    const yes = a.buttons.find((b) => /^(sign|connect)$/i.test(b)) ?? a.buttons.find((b) => /sign|connect/i.test(b));
+    await press(a.pop, yes);
+    if (/Connect/.test(yes)) { const b = await popup("sign-again-2"); await press(b.pop, "Sign"); }
+    await site.waitForTimeout(4000);
+    const me = await site.evaluate(async () => (await (await fetch("/api/account/me")).json()).account);
+    return me?.wallet?.toLowerCase() === wallets.qa.address.toLowerCase() && me?.page?.handle === "jstss88347" ? { note: `back as ${me.wallet}, page ${me.page.handle}` } : { ok: false, note: JSON.stringify(me).slice(0, 160) };
+  });
+}
+
+if (stage === "switched") {
+  await step(w, L, "after the person switches to another account in the wallet, the site stops showing the old one", async () => {
+    await site.goto(`${BASE}/app/money`);
+    await site.waitForLoadState("networkidle");
+    await site.waitForTimeout(6000);
+    const me = await site.evaluate(async () => (await (await fetch("/api/account/me")).json()).account);
+    const t = (await site.locator("main").innerText()).replace(/\n+/g, " · ");
+    await site.screenshot({ path: `${EV}/screenshots/${L}/after-account-switch.png` });
+    return !me ? { note: `signed out; the screen says: ${t.slice(0, 140)}` } : { ok: false, note: `still signed in as ${me.wallet}` };
+  });
+}
+
 void passkey;
 await w.ctx.close();
