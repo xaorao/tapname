@@ -460,10 +460,11 @@ function migrate(d: DatabaseSync) {
   );
   CREATE INDEX IF NOT EXISTS moves_sender ON moves (sender);
   CREATE INDEX IF NOT EXISTS moves_receiver ON moves (receiver);
-  CREATE TABLE IF NOT EXISTS slot_holds (
-    ref    TEXT PRIMARY KEY,
+  CREATE TABLE IF NOT EXISTS holds (
+    ref    TEXT NOT NULL,
     sender TEXT NOT NULL,
-    until  INTEGER NOT NULL
+    until  INTEGER NOT NULL,
+    PRIMARY KEY (ref, sender)
   );`);
   // connection addresses written before they were kept as fingerprints
   for (const table of ["trial_grants", "relay_log"]) {

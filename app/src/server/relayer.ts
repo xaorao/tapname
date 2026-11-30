@@ -118,8 +118,9 @@ export async function sponsor(op: UserOp, ip: string): Promise<{ paymasterAndDat
   const verdict = checkOperation(op, await policyContext());
   if (!verdict.ok) throw new RelayError(verdict.reason, 403);
   await assertGenuineAccount(op);
-  // a booking time already taken, or being paid for by someone else right now, is refused before anything is signed
-  holdSlots(op.sender, decodeCalls(op.callData));
+  // a place that has run out (a booking time, a seat, a ticket, a product's last copy), or is being paid for by
+  // someone else right now, is refused before anything is signed
+  await holdSlots(op.sender, decodeCalls(op.callData));
   const rate = checkRate(usage(op.sender, ip));
   if (!rate.ok) throw new RelayError(rate.reason, 429);
 
