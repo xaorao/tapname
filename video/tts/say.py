@@ -5,7 +5,7 @@ from kokoro_onnx import Kokoro
 LINES = {
  "hook": "Sending money with crypto still means a wallet app, twelve secret words, and gas. Tapname changes that. Pay anyone by name, with your face.",
  "magic": "Open someone's page. A name is all you need. Tap an amount, and smile. Face I D creates your account, right in the browser. Nothing to install, and nothing to write down. If you are new, we put a dollar ten in your account so you can try it. And you are done. The money reaches its owner in the same step, and you never pay gas.",
- "proof": "Don't trust us. Check. Every payment is a public receipt on the Q I E explorer. Our fee is one percent, fixed forever. Our checkout never holds money. All nine contracts are verified, and none of them has an owner.",
+ "proof": "Don't trust us. Check. Every payment is a public receipt on the Q I E explorer. Our fee is one percent, fixed forever. Our checkout never holds money. All nine contracts are verified, and none that touches a payment has an owner.",
  "c0": "Your page. Claim a name, add blocks for everything you offer, pick a look, and share one link.",
  "c1": "Get support, with a treat jar, goals, a thank you wall, supporter levels, and a stamp card.",
  "c2": "Sell things. Files, licence keys and courses, with discount codes, and splits paid at once.",

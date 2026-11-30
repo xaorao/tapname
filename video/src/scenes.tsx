@@ -99,7 +99,7 @@ export function Magic() {
 // ───────────────────────── 3. the proof ─────────────────────────
 export const PROOF = 540;
 export function Proof() {
-  const stats: [string, string, string][] = [["1%", "one fee, fixed forever", C.mint], ["0 QIE", "ever held by our checkout", C.butter], ["9", "contracts, source verified", C.lavender], ["none", "no owner, pause or upgrade", C.pinkSoft]];
+  const stats: [string, string, string][] = [["1%", "one fee, fixed forever", C.mint], ["0 QIE", "ever held by our checkout", C.butter], ["9", "contracts, source verified", C.lavender], ["none", "owner, pause or upgrade where money moves", C.pinkSoft]];
   return (
     <Scene bg={C.paper} length={PROOF}>
       <div style={{ position: "absolute", left: 90, top: 70 }}>
