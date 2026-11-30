@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { getAddress, isAddress } from "viem";
+import { getAddress, isAddress, isAddressEqual } from "viem";
 import { markDone, outline, readLesson, writeLesson } from "@/server/courses";
 import { handle, HttpError } from "@/server/http";
 import { pageByWallet } from "@/server/pages";
@@ -22,6 +22,12 @@ export async function GET(req: Request) {
     const lesson = q.get("lesson");
     if (lesson) {
       if (!ID.test(lesson)) throw new HttpError("No such lesson.", 404);
+      // The owner's editor asks for a lesson it has just added, sometimes before the page holding it is saved:
+      // that is an empty lesson, not a missing one. Anyone else still gets "No such lesson".
+      const isOwner = !!s && isAddressEqual(s.wallet, owner);
+      if (isOwner && !pageByWallet(owner)?.blocks.some((b) => b.id === blockId && b.type === "course" && b.lessons.some((l) => l.id === lesson))) {
+        return { state: null, body: "" };
+      }
       return readLesson(s?.wallet ?? null, owner, blockId, lesson);
     }
     const course = pageByWallet(owner)?.blocks.find((b) => b.id === blockId && b.type === "course");

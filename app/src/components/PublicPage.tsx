@@ -259,6 +259,8 @@ export function PublicPage(p: PublicPageProps) {
             );
           }
           if (b.type === "link") {
+            // a link still being written has no address yet: nothing to open
+            if (!b.url) return null;
             return (
               <a key={b.id} data-block={b.id} href={p.preview ? "#" : b.url} target={p.preview ? undefined : "_blank"} rel="noopener noreferrer nofollow" className="card row" style={{ textDecoration: "none", minHeight: 58, padding: "0 16px", boxShadow: "0 4px 0 var(--ink)", borderRadius: 20 }}>
                 <span className={`icon-tile ${TILE[i % TILE.length]}`}><Icon name="link" size={18} /></span>

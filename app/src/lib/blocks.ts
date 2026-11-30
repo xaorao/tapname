@@ -11,7 +11,13 @@ z.config({ jitless: true });
  */
 const base = { id: z.string().regex(/^[a-z0-9]{6,16}$/), hidden: z.boolean().default(false) };
 const title = z.string().trim().min(1).max(60);
-const url = z.string().trim().url().max(300).refine((u) => /^https?:\/\//i.test(u), "Links must start with http or https");
+const ADDRESS = "That does not look like a web address. It starts with https:// and has a dot, like https://shop.example";
+const url = z.string().trim().url({ message: ADDRESS }).max(300).refine((u) => /^https?:\/\//i.test(u), ADDRESS);
+/**
+ * A link block's address. Empty while it is being written, so a half-made block never stops the rest of the page from
+ * saving; a block without one is simply not shown on the public page.
+ */
+const linkUrl = z.preprocess((v) => (typeof v === "string" && /^\s*(https?:\/\/)?\s*$/i.test(v) ? "" : v), z.union([z.literal(""), url]));
 
 export const tipsBlock = z.object({
   ...base,
@@ -32,7 +38,7 @@ export const goalBlock = z.object({
   target: z.number().int().min(100).max(100_000_00),
   amounts: z.array(z.number().int().min(50).max(50_000)).min(1).max(4).default([300, 1000, 2500]),
 });
-export const linkBlock = z.object({ ...base, type: z.literal("link"), title, url });
+export const linkBlock = z.object({ ...base, type: z.literal("link"), title, url: linkUrl });
 export const textBlock = z.object({ ...base, type: z.literal("text"), title, body: z.string().trim().max(600).default("") });
 
 export const productBlock = z.object({

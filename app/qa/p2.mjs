@@ -162,6 +162,25 @@ if (only === "all" || only === "signin") {
   });
 }
 
+if (only === "rename") {
+  const next = `${handle}b`;
+  await step(c, L, "change the page's name", async () => {
+    await p.goto(`${BASE}/app/keys`);
+    const input = p.getByTestId("rename-input");
+    await input.pressSequentially("admin", { delay: 40 });
+    await p.getByTestId("rename-status").getByText(/kept for the app itself/).waitFor({ timeout: 20_000 });
+    await input.fill("");
+    await input.pressSequentially(next, { delay: 40 });
+    await p.getByTestId("rename-status").getByText(/is free/).waitFor({ timeout: 20_000 });
+    await p.getByRole("button", { name: "Change", exact: true }).click();
+    await p.getByText(`Your page is now ${next}.`).waitFor({ timeout: 30_000 });
+    const oldS = (await fetch(`${BASE}/${handle}`)).status, newS = (await fetch(`${BASE}/${next}`)).status;
+    const me = await p.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet);
+    return oldS === 404 && newS === 200 && me.toLowerCase() === wallet.toLowerCase() ? { note: `${handle} → ${next}; old 404, new 200, same account` } : { ok: false, note: `old ${oldS}, new ${newS}, account ${me}` };
+  });
+  writeFileSync(`${EV}/notes/creator1.json`, JSON.stringify({ handle: next, wallet }));
+}
+
 if (only === "spare") {
   // the first phone is lost: the spare alone opens the account, and the lost one is taken off it
   const s2 = await person(`${c.name}spare`, { size: "desktop", theme: "dark" });
