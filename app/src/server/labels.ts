@@ -25,3 +25,9 @@ export function slugOf(wallet: Address | string): string | null {
 export function labelFor(wallet: string): string {
   return slugOf(wallet) ?? shortAddress(wallet);
 }
+
+/** How to name an account in a sentence: the name its owner chose for their page, otherwise its address-bar name. */
+export function nameFor(wallet: string): string {
+  const page = db().prepare("SELECT display_name FROM pages WHERE wallet = ?").get(wallet.toLowerCase()) as { display_name: string } | undefined;
+  return page?.display_name?.trim() || labelFor(wallet);
+}

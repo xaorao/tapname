@@ -14,7 +14,7 @@ import { timeAgo } from "@/lib/format";
 import { formatQie, formatUsd } from "@/lib/price";
 import { db } from "@/server/db";
 import { receiptRow, syncReceipts, TRUSTED_SOURCES } from "@/server/indexer";
-import { labelFor, slugOf } from "@/server/labels";
+import { labelFor, nameFor, slugOf } from "@/server/labels";
 import { getSession } from "@/server/session";
 import { orderRef, packRef, safeReturnUrl, blockRef } from "@/lib/blocks";
 import { pageByWallet } from "@/server/pages";
@@ -99,6 +99,8 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
   const payeeHandle = slugOf(r.payee);
   const payerLabel = unnamed ? "Someone kind" : labelFor(r.payer);
   const payeeLabel = labelFor(r.payee);
+  // in sentences, the name the owner chose; the exact address-bar name stays in the "To" row
+  const payeeName = nameFor(r.payee);
   const net = r.amount - r.fee;
   const cents = row?.usd_cents ?? 0;
   const feeCents = r.amount > 0n ? Number((BigInt(cents) * r.fee) / r.amount) : 0;
@@ -113,7 +115,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
             <div className="stack center pop" style={{ gap: 4, alignItems: "center" }}>
               <h1 className="display" style={{ fontSize: 34 }}>Paid! Yay!</h1>
               <p className="strong" style={{ fontSize: 16 }}>
-                {cents > 0 ? formatUsd(cents) : amountText(r.token, r.amount)} reached {payeeLabel}
+                {cents > 0 ? formatUsd(cents) : amountText(r.token, r.amount)} reached {payeeName}
               </p>
             </div>
           </>
@@ -134,7 +136,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
             <div className="kv"><span>From</span><span data-testid="payer">{payerLabel}</span></div>
             <div className="kv"><span>To</span><span data-testid="payee">{payeeLabel}</span></div>
             <div className="kv"><span>Paid</span><span data-testid="amount">{amountText(r.token, r.amount)}{cents > 0 ? ` (about ${formatUsd(cents)})` : ""}</span></div>
-            <div className="kv"><span>{payeeLabel} received</span><span>{amountText(r.token, net - shared)}{cents > 0 && shared === 0n ? ` (about ${formatUsd(cents - feeCents)})` : ""}</span></div>
+            <div className="kv"><span>{payeeName} received</span><span>{amountText(r.token, net - shared)}{cents > 0 && shared === 0n ? ` (about ${formatUsd(cents - feeCents)})` : ""}</span></div>
             {shares.map((x) => (
               <div key={x.to} className="kv" data-testid="share"><span>{x.affiliate ? "Referred by" : "Shared with"} {labelFor(x.to)}</span><span>{amountText(r.token, x.amount)}</span></div>
             ))}
@@ -164,7 +166,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
         {fresh && (
           <div className="card flat row" style={{ width: "100%", borderRadius: 20 }}>
             <span className="icon-tile bg-butter"><Icon name="star" size={20} /></span>
-            <span className="small" style={{ fontSize: 13.5 }}>{bought ? `You bought “${bought.title}”. This receipt is your key to it.` : `Your payment is now on ${payeeLabel}'s thank-you wall.`}</span>
+            <span className="small" style={{ fontSize: 13.5 }}>{bought ? `You bought “${bought.title}”. This receipt is your key to it.` : `Your payment is now on ${payeeName}'s thank-you wall.`}</span>
           </div>
         )}
 
@@ -173,14 +175,14 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
           <div className="card bg-butter row" style={{ width: "100%", borderRadius: 22 }} role="status" data-testid="level-up">
             <Mochi mood="joy" size={56} />
             <div className="stack" style={{ gap: 2 }}>
-              <span className="display" style={{ fontSize: 17 }}>You are now a {levelUp.name} of {payeeLabel}!</span>
+              <span className="display" style={{ fontSize: 17 }}>You are now a {levelUp.name} of {payeeName}!</span>
               <span className="small">Level {levelUp.level} of {LEVELS.length}. Your level opens posts and boards made for supporters.</span>
             </div>
           </div>
         )}
         {fresh && alsoSupports.length > 0 && (
           <section className="card stack" style={{ width: "100%", borderRadius: 22, gap: 6 }} aria-label="Recommended" data-testid="recommended">
-            <span className="small strong">{payeeLabel} supports these people. You might like them too.</span>
+            <span className="small strong">{payeeName} supports these people. You might like them too.</span>
             <div className="row wrap" style={{ gap: 6 }}>
               {alsoSupports.map((b) => <Link key={b.slug} href={`/${b.slug}`} className="pill bg-cream" style={{ textDecoration: "none", minHeight: 34 }}>{b.who}</Link>)}
             </div>
@@ -206,10 +208,10 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
           {fresh ? (
             <>
               {!bought && !ticketFor && !courseFor && !packFor && <Link href="/start" className="btn butter big block">Get your own cute page</Link>}
-              {payeeHandle && <Link href={`/${payeeHandle}`} className="btn ghost">Back to {payeeLabel}&apos;s page</Link>}
+              {payeeHandle && <Link href={`/${payeeHandle}`} className="btn ghost">Back to {payeeName}&apos;s page</Link>}
             </>
           ) : (
-            payeeHandle && <Link href={`/${payeeHandle}`} className="btn primary block">Visit {payeeLabel}</Link>
+            payeeHandle && <Link href={`/${payeeHandle}`} className="btn primary block">Visit {payeeName}</Link>
           )}
         </div>
       </div>

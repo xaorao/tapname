@@ -63,6 +63,12 @@ export const wallets = {
 };
 export async function send(from, to, wei, why) {
   const client = createWalletClient({ chain, transport: fallback(RPCS.map((u) => http(u, { retryCount: 3 }))), account: wallets[from] });
+  // "all": everything except what the transfer's own gas costs, with room to spare
+  if (wei === "all") {
+    const price = await pub.getGasPrice();
+    wei = (await bal(wallets[from].address)) - 21_000n * price * 3n;
+    if (wei <= 0n) throw new Error(`${from} has nothing to send`);
+  }
   const hash = await client.sendTransaction({ to, value: wei, type: "legacy" });
   const r = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
   if (r.status !== "success") throw new Error(`send ${from} -> ${to} failed ${hash}`);

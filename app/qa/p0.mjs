@@ -182,7 +182,7 @@ async function judge(k) {
     return { note: `No. ${id} on the ledger` };
   });
   // give the owner's takings back to the trial fund so the next newcomer can be served
-  const hash = await send("smoke", env.MAINNET_FLOAT_ADDRESS, r.amount - r.fee, `return judge ${k}'s payment to the trial fund`);
+  const hash = await send("smoke", env.MAINNET_FLOAT_ADDRESS, "all", `return judge ${k}'s payment to the trial fund`);
   proof({ level: L, action: `judge ${k}: takings returned to the trial fund`, persona: "operator", size: "-", theme: "-", verdict: "PASS", tx: hash });
   writeFileSync(`${EV}/notes/newcomer${k}.json`, JSON.stringify({ wallet, receipt: id }));
   await n.ctx.close();

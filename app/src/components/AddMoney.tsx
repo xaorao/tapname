@@ -20,7 +20,8 @@ export function AddMoney({ need, back }: { need: string | null; back: string | n
   const [qr, setQr] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const needWei = need ? BigInt(need) : null;
-  const [trial, setTrial] = useState<{ available: boolean; cents: number; left: number } | null>(null);
+  // undefined while we ask whether this account can be given trial money; null when it cannot be asked
+  const [trial, setTrial] = useState<{ available: boolean; cents: number; left: number } | null | undefined>(undefined);
   const [trialState, setTrialState] = useState<"idle" | "sending" | "sent">("idle");
 
   useEffect(() => {
@@ -104,6 +105,14 @@ export function AddMoney({ need, back }: { need: string | null; back: string | n
         </p>
       </div>
 
+      {trial === undefined && !enough && balance !== null && (
+        // holds the offer's place while it is checked, so nothing on the screen jumps when it appears
+        <section className="card bg-mint stack" style={{ borderRadius: 24, gap: 8 }} aria-busy="true" data-testid="trial-checking">
+          <h2 className="display" style={{ fontSize: 16 }}>Just trying it out?</h2>
+          <p className="small" style={{ fontSize: 13 }}>Checking whether we can put a little QIE in your new account to try one payment…</p>
+          <div className="btn block" aria-hidden="true" style={{ visibility: "hidden" }}>.</div>
+        </section>
+      )}
       {trial?.available && !enough && trialState !== "sent" && (
         <section className="card bg-mint stack" style={{ borderRadius: 24, gap: 8 }} data-testid="trial">
           <div className="row between">
