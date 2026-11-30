@@ -106,7 +106,7 @@ export function StreamPay({ account }: { account: Account }) {
   const wei = price && cents > 0 ? centsToWei(cents, price) : 0n;
   const tooMuch = balance !== null && wei > balance;
   const lengthOk = seconds >= 60 && seconds <= MAX_SECONDS;
-  const ready = !!found && "payee" in found && cents >= 100 && cents <= 50_000 && lengthOk && !!price && !tooMuch;
+  const ready = !!found && "payee" in found && cents >= 50 && cents <= 50_000 && lengthOk && !!price && !tooMuch;
 
   async function run(label: string, ok: string, fn: () => Promise<unknown>) {
     setBusy(label);
@@ -164,7 +164,7 @@ export function StreamPay({ account }: { account: Account }) {
             </select>
           </label>
         </div>
-        {cents > 0 && (cents < 100 || cents > 50_000) && <p className="small" role="status">The amount must be from $1 to $500.</p>}
+        {cents > 0 && (cents < 50 || cents > 50_000) && <p className="small" role="status">The amount must be from $0.50 to $500, the same as any payment.</p>}
         {length !== "" && !lengthOk && <p className="small" role="status">The length must be from 1 minute to 366 days.</p>}
         {tooMuch && <p className="notice warn">That is more than is in your pocket. <Link href="/add-money?back=/send/stream" className="strong">Add money</Link>.</p>}
         {ready && price && <p className="small muted">{formatQie(wei)} QIE now, about {formatUsd(Math.round((cents * 86_400) / seconds))} a day to them. We take 1% of what they are paid; anything you take back is whole.</p>}

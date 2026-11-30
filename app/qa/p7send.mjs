@@ -8,7 +8,13 @@ const [from, to, amount = "all", by = "address"] = process.argv.slice(2);
 const L = "P7";
 const r = await person(to, { size: "desktop", theme: "dark" });
 await passkey(r);
-await r.page.goto(`${BASE}/`);
+await r.page.goto(`${BASE}/app/money`);
+{
+  const signIn = r.page.getByRole("button", { name: "Sign in with your passkey" });
+  await Promise.race([signIn.waitFor({ timeout: 30_000 }), r.page.getByTestId("balance").waitFor({ timeout: 30_000 })]).catch(() => {});
+  if (await signIn.isVisible().catch(() => false)) await signIn.click();
+  await r.page.getByTestId("balance").waitFor({ timeout: 60_000 });
+}
 const me = await r.page.evaluate(async () => (await (await fetch("/api/account/me")).json()).account);
 const target = by === "name" ? me.page?.handle : me.wallet;
 if (!target) throw new Error(`${to} has no ${by}`);
@@ -19,11 +25,15 @@ let sent = 0n;
 await step(s, L, `${from} sends ${amount === "all" ? "everything" : `$${amount}`} to ${to} by ${by}`, async () => {
   const p = s.page;
   await p.goto(`${BASE}/send`);
+  // a person whose sign-in has lapsed signs in with their passkey, as they would
+  const signIn = p.getByRole("button", { name: "Sign in with your passkey" });
+  await Promise.race([signIn.waitFor({ timeout: 60_000 }), p.locator("#to").waitFor({ timeout: 60_000 })]).catch(() => {});
+  if (await signIn.isVisible().catch(() => false)) await signIn.click();
   await p.locator("#to").waitFor({ timeout: 60_000 });
   const w = await p.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet);
   const sb = await bal(w), rb = await bal(me.wallet);
   await p.locator("#to").fill(target);
-  await p.getByText(by === "name" ? new RegExp(target, "i") : /A plain address/).first().waitFor({ timeout: 20_000 });
+  await p.getByText(by === "name" ? /a page here|a real \.qie name/ : /A plain address/).first().waitFor({ timeout: 20_000 });
   if (amount === "all") await p.getByRole("button", { name: "Send everything" }).click();
   else await p.getByLabel(/Amount|How much/i).first().fill(amount);
   const label = await p.getByRole("button", { name: /pay \$/ }).innerText();

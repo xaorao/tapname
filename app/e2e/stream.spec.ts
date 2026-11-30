@@ -45,6 +45,17 @@ test("streams: earned money can be taken, the rest arrives by itself, and a stop
     await page.getByRole("button", { name: /^Smile to start/ }).click();
     await expect(page.getByText("The stream has started.")).toBeVisible({ timeout: 40_000 });
   };
+  // the least is $0.50, as for any payment
+  await expect(page).toHaveURL(/\/send\/stream/);
+  await page.waitForLoadState("networkidle");
+  await page.getByLabel("Pay to").fill(ann.handle);
+  await expect(page.getByTestId("stream-to")).toContainText(ann.handle);
+  await page.getByLabel("Dollars in all").fill("0.40");
+  await page.getByLabel("Length").fill("1");
+  await expect(page.getByText("The amount must be from $0.50 to $500, the same as any payment.")).toBeVisible();
+  await expect(page.getByRole("button", { name: /^Smile to start/ })).toHaveCount(0);
+  await page.getByLabel("Dollars in all").fill("0.50");
+  await expect(page.getByRole("button", { name: /^Smile to start \$0\.50/ })).toBeEnabled();
   const annBefore = await pub.getBalance({ address: ann.wallet });
   await start(ann.handle, "5", "1", "minutes");
   await expect(page.locator('[data-testid="stream"][data-side="sending"]')).toHaveCount(1);

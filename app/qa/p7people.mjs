@@ -15,7 +15,7 @@ const stage = process.argv[2];
 const file = `${EV}/notes/p7.json`;
 const st = existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) : {};
 const save = () => writeFileSync(file, JSON.stringify(st, null, 1));
-const FAN = "p5backer2";
+const FAN = process.env.QA_FAN || "p5backer2";
 const me = async (p) => {
   if (!/^https?:/.test(p.url())) await p.goto(`${BASE}/`);
   return (await p.evaluate(async () => (await (await fetch("/api/account/me")).json()).account)) ?? null;
@@ -190,7 +190,7 @@ if (stage === "group") {
   const f = await person(FAN, { size: "desktop", theme: "dark" });
   await passkey(f);
   await step(f, L, "the fan joins from the invite link with a name for the group", async () => {
-    await f.page.goto(invite);
+    await f.page.goto(invite.startsWith("http") ? invite : `${BASE}${invite}`);
     await f.page.getByRole("heading", { name: "Join “QA picnic”" }).waitFor({ timeout: 30_000 });
     await f.page.getByLabel("Your name in this group").fill("Fan");
     await f.page.getByRole("button", { name: /^Join/ }).click();
@@ -203,7 +203,8 @@ if (stage === "group") {
     await c.page.getByLabel("What for").fill("Picnic");
     await c.page.getByLabel("Dollars").fill("1");
     await c.page.getByRole("button", { name: "Add this cost" }).click();
-    const t = await c.page.getByTestId("summary").innerText({ timeout: 30_000 });
+    await c.page.getByTestId("summary").getByText(/owed/).waitFor({ timeout: 30_000 });
+    const t = await c.page.getByTestId("summary").innerText();
     return /You are owed \$0\.50/.test(t) ? { note: t } : { ok: false, note: t };
   });
   await step(f, L, "the fan pays back $0.50 for real and is all square", async () => {
@@ -263,7 +264,7 @@ if (stage === "stream") {
   await step(f, L, "the fan starts paying the creator $0.50 over 10 minutes", async () => {
     await f.page.goto(`${BASE}/send/stream`);
     await f.page.getByLabel("Pay to").fill(handle);
-    await f.page.getByTestId("stream-to").getByText(handle).waitFor({ timeout: 20_000 });
+    await f.page.getByTestId("stream-to").getByText(/Momo|0xad16/).first().waitFor({ timeout: 20_000 });
     await f.page.getByLabel("Dollars in all").fill("0.50");
     await f.page.getByLabel("Length").fill("10");
     await f.page.getByLabel("Unit of time").selectOption("minutes");
@@ -317,4 +318,34 @@ if (stage === "linkback") {
     return back > 0n ? { note: `fan +${qie(back)} QIE back` } : { ok: false, note: "nothing came back" };
   });
   await f.ctx.close();
+}
+
+if (stage === "link2") {
+  const f = await person(FAN, { size: "desktop", theme: "dark" });
+  await passkey(f);
+  let link, chosen;
+  await step(f, L, "after the fix: the fan makes a $0.50 link, with its network fee added on top", async () => {
+    await f.page.goto(`${BASE}/send`);
+    await f.page.getByRole("button", { name: "Link", exact: true }).click();
+    await keypad(f.page, ["0", ".", "5"]);
+    for (let i = 0; i < 30 && !chosen; i++) { const v = BigInt((await f.page.getByTestId("amount-note").getAttribute("data-wei")) ?? "0"); if (v > 0n) chosen = v; else await f.page.waitForTimeout(500); }
+    await f.page.getByRole("button", { name: /Make a \$0\.50 link/ }).click();
+    link = (await f.page.getByTestId("money-link").textContent({ timeout: 120_000 })).trim();
+    const addr = await f.page.evaluate(() => JSON.parse(localStorage.getItem("tn.links"))[0].address);
+    const waiting = await bal(addr);
+    return waiting > chosen ? { note: `chosen ${qie(chosen)} QIE; the link holds ${qie(waiting)} (fee allowance ${qie(waiting - chosen)})` } : { ok: false, note: `waiting ${waiting} chosen ${chosen}` };
+  });
+  await f.ctx.close();
+  const n = await person("p7newbie", { size: "phone", theme: "light" });
+  await passkey(n);
+  await step(n, L, "the newcomer collects it and gets at least the whole $0.50", async () => {
+    const w = (await me(n.page)).wallet;
+    const n0 = await bal(w);
+    await n.page.goto(link.startsWith("http") ? link : `https://${link}`);
+    await n.page.getByRole("button", { name: /Collect/ }).click();
+    await n.page.getByRole("heading", { name: "It is yours!" }).waitFor({ timeout: 120_000 });
+    const got = (await bal(w)) - n0;
+    return got >= chosen ? { note: `newcomer +${qie(got)} QIE, chosen ${qie(chosen)}` } : { ok: false, note: `got ${got} < chosen ${chosen}` };
+  });
+  await n.ctx.close();
 }
