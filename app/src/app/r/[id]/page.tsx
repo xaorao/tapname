@@ -61,9 +61,12 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
 
   // Parts of this payment that the payee's own terms sent to co-payees or to a referrer, read from the transaction.
   let shares: { to: string; amount: bigint; affiliate: boolean }[] = [];
+  // Who paid the network cost: a QIE Wallet user sends the transaction themselves; for everyone else our relayer does.
+  let payerSentIt = false;
   if (row) {
     try {
       const tx = await publicClient.getTransactionReceipt({ hash: row.tx_hash as Hex });
+      payerSentIt = isAddressEqual(tx.from, r.payer);
       shares = parseEventLogs({ abi: checkoutAbi, logs: tx.logs, eventName: "Shared" })
         .filter((l) => l.args.receiptId === id)
         .map((l) => ({ to: l.args.to, amount: l.args.amount, affiliate: l.args.affiliate }));
@@ -141,7 +144,7 @@ export default async function ReceiptPage({ params, searchParams }: Props) {
               <div key={x.to} className="kv" data-testid="share"><span>{x.affiliate ? "Referred by" : "Shared with"} {labelFor(x.to)}</span><span>{amountText(r.token, x.amount)}</span></div>
             ))}
             <div className="kv"><span>Fee</span><span>{amountText(r.token, r.fee)}</span></div>
-            <div className="kv"><span>Network cost</span><span>paid by us</span></div>
+            <div className="kv"><span>Network cost</span><span>{payerSentIt ? "paid by the payer's wallet" : "paid by us"}</span></div>
             <div className="kv"><span>When</span><span>{timeAgo(Number(r.time))}</span></div>
             {note && <div className="kv"><span>{note.private ? "Private note" : "Note"}</span><span style={{ overflowWrap: "anywhere" }}>{note.body}</span></div>}
           </div>

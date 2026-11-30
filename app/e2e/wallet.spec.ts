@@ -67,6 +67,8 @@ test("QIE Wallet: sign in, claim a page, pay a name, be paid by a passkey user, 
   await shot("262-wallet-pay");
   await page.getByRole("button", { name: /Confirm to pay \$3/ }).click();
   await expect(page.getByRole("heading", { name: "Paid! Yay!" })).toBeVisible({ timeout: 90_000 });
+  // the wallet sent this payment and paid its network cost itself
+  await expect(page.locator(".kv").filter({ hasText: "Network cost" })).toContainText("paid by the payer's wallet");
   await shot("263-wallet-paid");
   const id = BigInt(page.url().match(/\/r\/([0-9]+)/)![1]);
   const r = await receipt(id);
