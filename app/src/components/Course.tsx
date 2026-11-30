@@ -9,6 +9,7 @@ import { type LessonState, waitText } from "@/lib/courses";
 import { plural } from "@/lib/format";
 import { formatUsd } from "@/lib/price";
 import { Icon } from "./Icon";
+import { refuse } from "@/lib/refuse";
 
 type Lesson = CourseBlock["lessons"][number];
 type OutlineLesson = { id: string; title: string; free: boolean; afterDays: number; state: LessonState; done: boolean; ready: boolean };
@@ -87,7 +88,7 @@ export function CourseEditor({ owner, block, onChange, beforeSave }: { owner: Ad
           onBlur={(e) => {
             const v = Math.round(Number(e.target.value) * 100);
             if (Number.isFinite(v) && v >= 50 && v <= 50_000) onChange({ price: v });
-            else e.target.value = String(block.price / 100);
+            else refuse(e.target, String(block.price / 100), "Type an amount from $0.50 to $500.");
           }} />
       </label>
       {block.lessons.map((l, i) => (

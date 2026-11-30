@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import type { EventBlock } from "@/lib/blocks";
+import { refuse } from "@/lib/refuse";
 
 /** An event: when, where, the ticket price (or free) and how many can come. */
 export function EventEditor({ block, onChange }: { block: EventBlock; onChange: (c: Partial<EventBlock>) => void }) {
@@ -38,7 +39,7 @@ export function EventEditor({ block, onChange }: { block: EventBlock; onChange: 
             onBlur={(e) => {
               const v = Math.round(Number(e.target.value) * 100);
               if (Number.isFinite(v) && (v === 0 || (v >= 50 && v <= 50_000))) onChange({ price: v });
-              else e.target.value = String(block.price / 100);
+              else refuse(e.target, String(block.price / 100), "Type 0 for a free ticket, or an amount from $0.50 to $500.");
             }} />
         </label>
         <label className="stack grow" style={{ gap: 4 }}>

@@ -8,6 +8,7 @@ import { api, useAccount } from "@/lib/account";
 import type { StampsBlock } from "@/lib/blocks";
 import { formatUsd } from "@/lib/price";
 import { CopyButton } from "./CopyButton";
+import { refuse } from "@/lib/refuse";
 
 type Card = { onCard: number; need: number; ready: boolean; code: string | null };
 
@@ -72,7 +73,7 @@ export function StampsEditor({ block, onChange }: { block: StampsBlock; onChange
             onBlur={(e) => {
               const v = Math.round(Number(e.target.value) * 100);
               if (Number.isFinite(v) && v >= 50 && v <= 50_000) onChange({ per: v });
-              else e.target.value = String(block.per / 100);
+              else refuse(e.target, String(block.per / 100), "Type an amount from $0.50 to $500.");
             }} />
         </label>
         <label className="stack grow" style={{ gap: 4 }}>
@@ -81,7 +82,7 @@ export function StampsEditor({ block, onChange }: { block: StampsBlock; onChange
             onBlur={(e) => {
               const v = Number(e.target.value);
               if (Number.isInteger(v) && v >= 2 && v <= 20) onChange({ need: v });
-              else e.target.value = String(block.need);
+              else refuse(e.target, String(block.need), "A card holds from 2 to 20 stamps.");
             }} />
         </label>
       </div>

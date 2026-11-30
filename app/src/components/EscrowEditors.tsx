@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { AskBlock, BookingBlock, CommissionBlock } from "@/lib/blocks";
+import { refuse } from "@/lib/refuse";
 
 const price = (cents: number, set: (v: number) => void, label: string) => (
   <label className="stack" style={{ gap: 4, width: 110 }}>
@@ -10,7 +11,7 @@ const price = (cents: number, set: (v: number) => void, label: string) => (
       onBlur={(e) => {
         const v = Math.round(Number(e.target.value) * 100);
         if (Number.isFinite(v) && v >= 50 && v <= 50_000) set(v);
-        else e.target.value = String(cents / 100);
+        else refuse(e.target, String(cents / 100), "Type an amount from $0.50 to $500.");
       }} />
   </label>
 );
@@ -57,7 +58,7 @@ export function BookingEditor({ block, onChange }: { block: BookingBlock; onChan
             onBlur={(e) => {
               const v = Math.round(Number(e.target.value) * 100);
               if (Number.isFinite(v) && v >= 0 && v <= 50_000) onChange({ packPrice: v });
-              else e.target.value = block.packPrice ? String(block.packPrice / 100) : "";
+              else refuse(e.target, block.packPrice ? String(block.packPrice / 100) : "", "Type a package price up to $500, or leave it blank.");
             }} />
         </label>
       </div>
@@ -126,7 +127,7 @@ export function CommissionEditor({ block, onChange }: { block: CommissionBlock; 
                 onBlur={(e) => {
                   const v = Math.round(Number(e.target.value) * 100);
                   if (Number.isFinite(v) && v >= 50 && v <= 50_000) setStage(i, { price: v });
-                  else e.target.value = String(st.price / 100);
+                  else refuse(e.target, String(st.price / 100), "Each step costs from $0.50 to $500.");
                 }} />
             </label>
             {block.stages.length > 2 && <button type="button" className="btn small" aria-label={`Remove step ${i + 1}`} onClick={() => onChange({ stages: block.stages.filter((_, k) => k !== i) })}>×</button>}

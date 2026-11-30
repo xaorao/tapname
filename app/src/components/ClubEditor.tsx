@@ -5,6 +5,7 @@ import { api } from "@/lib/account";
 import { type Block, type ClubBlock, type PostBlock, newBlockId } from "@/lib/blocks";
 import type { Address } from "viem";
 import { LEVELS } from "@/lib/levels";
+import { refuse } from "@/lib/refuse";
 
 /** Seats of a club: a name, a monthly price and what the seat gets. Cheapest first; dearer seats include the cheaper. */
 export function ClubEditor({ block, onChange }: { block: ClubBlock; onChange: (c: Partial<ClubBlock>) => void }) {
@@ -24,7 +25,7 @@ export function ClubEditor({ block, onChange }: { block: ClubBlock; onChange: (c
               onBlur={(e) => {
                 const v = Math.round(Number(e.target.value) * 100);
                 if (Number.isFinite(v) && v >= 50 && v <= 50_000) setTier(i, { price: v });
-                else e.target.value = String(t.price / 100);
+                else refuse(e.target, String(t.price / 100), "A seat costs from $0.50 to $500 a month.");
               }} />
           </div>
           <input className="input" aria-label={`Seat ${i + 1} perks`} value={t.perks} maxLength={200} placeholder="What this seat gets" onChange={(e) => setTier(i, { perks: e.target.value })} />

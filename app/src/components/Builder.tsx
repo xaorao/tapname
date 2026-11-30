@@ -18,6 +18,7 @@ import { parseLinks } from "@/lib/importlinks";
 import { StampsEditor } from "./StampCard";
 import { ProductEditor } from "./ProductEditor";
 import { PublicPage } from "./PublicPage";
+import { refuse } from "@/lib/refuse";
 
 const KIND: Record<BlockType, { label: string; icon: IconName; tint: string; hint: string }> = {
   tips: { label: "Treat jar", icon: "jar", tint: "bg-pink", hint: "Tips with a kind note" },
@@ -291,7 +292,7 @@ export function Builder({ account, welcome }: { account: Ready; welcome: boolean
                           onBlur={(e) => {
                             const v = Math.round(Number(e.target.value) * 100);
                             if (Number.isFinite(v) && v >= 100 && v <= 10_000_000) patch(b.id, { target: v });
-                            else e.target.value = String(b.target / 100);
+                            else refuse(e.target, String(b.target / 100), "A goal is from $1 to $100,000.");
                           }} />
                       </label>
                     </>
@@ -305,7 +306,7 @@ export function Builder({ account, welcome }: { account: Ready; welcome: boolean
                             onBlur={(e) => {
                               const v = Math.round(Number(e.target.value) * 100);
                               if (Number.isFinite(v) && v >= 50 && v <= 50_000) patch(b.id, { amounts: b.amounts.map((x, m) => (m === n ? v : x)) });
-                              else e.target.value = String(a / 100);
+                              else refuse(e.target, String(a / 100), "Type an amount from $0.50 to $500.");
                             }} />
                         ))}
                         {b.amounts.length < 4 && <button type="button" className="btn small" onClick={() => patch(b.id, { amounts: [...b.amounts, 1000] })}>Add</button>}

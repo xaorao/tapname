@@ -7,6 +7,7 @@ import { type ProductBlock, blockRef } from "@/lib/blocks";
 import type { Signer } from "@/lib/send";
 import { SharesEditor } from "./SharesEditor";
 import type { Address } from "viem";
+import { refuse } from "@/lib/refuse";
 
 type Current = { ready: boolean; stock?: number | null; kind?: "file" | "link" | "text" | "keys" | "parcel"; secret?: string | null; file?: { id: string; name: string; size: number } | null };
 
@@ -85,7 +86,7 @@ export function ProductEditor({ owner, signer, block, others, onChange, beforeSa
             onBlur={(e) => {
               const v = Math.round(Number(e.target.value) * 100);
               if (Number.isFinite(v) && v >= 50 && v <= 50_000) onChange({ price: v });
-              else e.target.value = String(block.price / 100);
+              else refuse(e.target, String(block.price / 100), "Type an amount from $0.50 to $500.");
             }} />
         </label>
         <label className="stack grow" style={{ gap: 4 }}>

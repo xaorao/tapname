@@ -11,6 +11,7 @@ import { plural } from "@/lib/format";
 import { centsToWei, formatQie, formatUsd, getPrice, weiToCents } from "@/lib/price";
 import { SendError, sendCalls } from "@/lib/send";
 import { LocalTime } from "./LocalTime";
+import { refuse } from "@/lib/refuse";
 
 type View = {
   id: number;
@@ -108,7 +109,7 @@ export function CampaignEditor({ owner, signer, block, onChange, beforeSave }: {
                 onBlur={(e) => {
                   const v = Math.round(Number(e.target.value) * 100);
                   if (Number.isFinite(v) && v >= 500 && v <= 10_000_000) onChange({ goal: v });
-                  else e.target.value = String(block.goal / 100);
+                  else refuse(e.target, String(block.goal / 100), "A goal is from $5 to $100,000.");
                 }} />
             </label>
             <label className="stack grow" style={{ gap: 4 }}>
@@ -136,7 +137,7 @@ export function CampaignEditor({ owner, signer, block, onChange, beforeSave }: {
                 onBlur={(e) => {
                   const v = Math.round(Number(e.target.value) * 100);
                   if (Number.isFinite(v) && v >= 50 && v <= 50_000) setReward(i, { amount: v });
-                  else e.target.value = String(r.amount / 100);
+                  else refuse(e.target, String(r.amount / 100), "Type an amount from $0.50 to $500.");
                 }} />
             </label>
             <label className="stack grow" style={{ gap: 2 }}>

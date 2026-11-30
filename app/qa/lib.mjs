@@ -3,7 +3,7 @@
 import { chromium, devices } from "@playwright/test";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync, chmodSync } from "node:fs";
 import { createPublicClient, createWalletClient, fallback, formatEther, http, parseAbi } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import { mnemonicToAccount, privateKeyToAccount } from "viem/accounts";
 
 export const ROOT = "/Users/prateektripathi/hak";
 export const BASE = process.env.QA_BASE || "https://tapname.vercel.app";
@@ -56,7 +56,9 @@ export function confusion(line) {
 }
 
 // ---------- wallets we hold ----------
+const qaPhrase = readFileSync(`${ROOT}/.secrets/qa-wallet.env`, "utf8").match(/QA_WALLET_MNEMONIC="([^"]+)"/)?.[1];
 export const wallets = {
+  ...(qaPhrase ? { qa: mnemonicToAccount(qaPhrase) } : {}),
   float: privateKeyToAccount(env.MAINNET_FLOAT_KEY),
   deployer: privateKeyToAccount(env.MAINNET_DEPLOYER_KEY),
   smoke: privateKeyToAccount(env.MAINNET_SMOKE_KEY),
@@ -69,6 +71,10 @@ export async function send(from, to, wei, why) {
     // keep a little back for this wallet's own later network fees (token transfers need more than 21,000 gas)
     wei = (await bal(wallets[from].address)) - 21_000n * price * 3n - 10n ** 16n;
     if (wei <= 0n) { money(`${from} had nothing above its gas reserve to return (${why})`); return null; }
+  }
+  // the trial fund always keeps one newcomer's grant ($1.10, about 6.6 QIE today) and a margin for its gas
+  if (from === "float" && (await bal(wallets.float.address)) - wei < 7n * 10n ** 18n) {
+    throw new Error(`refused: this would leave the trial fund under one newcomer's grant (${why})`);
   }
   const hash = await client.sendTransaction({ to, value: wei, type: "legacy" });
   const r = await pub.waitForTransactionReceipt({ hash, timeout: 120_000 });
