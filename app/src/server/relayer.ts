@@ -3,7 +3,7 @@ import {
   type Address,
   type Hex,
   BaseError,
-  ContractFunctionRevertedError,
+  ContractFunctionRevertedError, InsufficientFundsError,
   concatHex,
   createWalletClient,
   decodeFunctionData,
@@ -28,6 +28,9 @@ import { enqueueTrace } from "./activity";
 
 /** How long a sponsorship approval stays valid. Short, so an approval cannot be held and used later. */
 const SPONSOR_TTL = 180;
+
+/** What a person is told when the money we keep for network fees has run out. Their own money never moved. */
+export const OUT_OF_GAS = "We cannot pay the network fee right now, so nothing was sent and no money moved. Please try again in a few minutes.";
 
 export class RelayError extends Error {
   constructor(
@@ -193,7 +196,12 @@ export async function send(op: UserOp, ip: string): Promise<SendResult> {
         account,
       });
     } catch (e) {
-      throw new RelayError(explain(e), 422);
+      const why = explain(e);
+      if (/AA31|deposit too low/i.test(why)) {
+        console.error(`OPERATOR: the gas sponsor's deposit at the EntryPoint is too low; top it up (${why})`);
+        throw new RelayError(OUT_OF_GAS, 503);
+      }
+      throw new RelayError(why, 422);
     }
 
     const gasPrice = await publicClient.getGasPrice();
@@ -202,15 +210,25 @@ export async function send(op: UserOp, ip: string): Promise<SendResult> {
     // estimate cannot be used to lower it: handleOps succeeds even when the payment inside it runs out of gas, so
     // an estimate finds a limit at which the payment fails. Measured on mainnet, 2026-11-29.
     const gas = op.callGasLimit + op.verificationGasLimit * 3n + op.preVerificationGas + 200_000n;
-    const txHash = await wallet().writeContract({
-      address: ADDR.entryPoint,
-      abi: entryPointAbi,
-      functionName: "handleOps",
-      args: [[op], account.address],
-      gas,
-      gasPrice,
-      type: "legacy",
-    });
+    let txHash: Hex;
+    try {
+      txHash = await wallet().writeContract({
+        address: ADDR.entryPoint,
+        abi: entryPointAbi,
+        functionName: "handleOps",
+        args: [[op], account.address],
+        gas,
+        gasPrice,
+        type: "legacy",
+      });
+    } catch (e) {
+      // Our own wallet for network fees is empty. Nothing was sent, so nothing of the person's moved.
+      if (e instanceof BaseError && e.walk((x) => x instanceof InsufficientFundsError)) {
+        console.error(`OPERATOR: the relayer ${account.address} cannot pay network fees; refill it`);
+        throw new RelayError(OUT_OF_GAS, 503);
+      }
+      throw e;
+    }
     const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 90_000 });
     const ops = parseEventLogs({ abi: entryPointAbi, logs: receipt.logs, eventName: "UserOperationEvent" });
     const recorded = parseEventLogs({ abi: receiptsAbi, logs: receipt.logs, eventName: "Recorded" });
