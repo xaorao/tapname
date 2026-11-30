@@ -29,6 +29,8 @@ export const env = {
   floatMaxGrants: () => Number(process.env.FLOAT_MAX_GRANTS || 25),
   /** Grants per connection a day. One on a real site; raised for automated test runs, which come from one place. */
   floatPerIpDay: () => Number(process.env.FLOAT_PER_IP_DAY || 1),
+  /** Connections the daily limit does not apply to: only the operator's own test machine, set only during a test run. */
+  floatExemptIps: () => (process.env.FLOAT_EXEMPT_IPS || "").split(",").map((s) => s.trim()).filter(Boolean),
   sessionSecret: () => secret("SESSION_SECRET", "dev-only-session-secret-not-for-production"),
   dataDir: process.env.DATA_DIR || "./data",
   /** The site passkeys are bound to. */

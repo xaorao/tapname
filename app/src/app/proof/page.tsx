@@ -63,6 +63,8 @@ async function breakAttempts(): Promise<Attempt[]> {
       means: "There is no owner to ask for, so nobody can pause it, change its fee or take money out. The same is true of pause() and withdraw().",
       command: `cast call ${C} "owner()(address)" --rpc-url ${rpcForCommand}`,
       ...owner,
+      // the call reverts with no reason because the function does not exist at all
+      why: owner.refused ? owner.why ?? "no such function" : owner.why,
     },
   ];
   // Paying a real name while claiming it belongs to someone else. Only where the fixture name exists.

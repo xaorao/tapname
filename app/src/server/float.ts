@@ -31,7 +31,7 @@ export async function trialOffer(wallet: Address, ip: string): Promise<TrialOffe
   const d = db();
   if (d.prepare("SELECT 1 FROM trial_grants WHERE wallet = ?").get(wallet.toLowerCase())) return off("this account has had its trial money");
   const today = (d.prepare("SELECT COUNT(*) AS n FROM trial_grants WHERE ip = ? AND at > ?").get(ip, now() - DAY) as { n: number }).n;
-  if (today >= env.floatPerIpDay()) return off("trial money was given to this connection today");
+  if (today >= env.floatPerIpDay() && !env.floatExemptIps().includes(ip)) return off("trial money was given to this connection today");
   const price = await getPrice();
   const amount = centsToWei(TRIAL_CENTS, price);
   if ((await publicClient.getBalance({ address: wallet })) >= amount) return off("this account already holds enough to try a payment");

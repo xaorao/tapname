@@ -24,19 +24,23 @@ export RELAYER_KEY="$MAINNET_RELAYER_KEY" SPONSOR_KEY="$MAINNET_SPONSOR_KEY" SES
 export DATA_DIR="./data/mainnet" RP_ID="$PUBLIC_HOST" ORIGINS="https://$PUBLIC_HOST" NEXT_PUBLIC_RP_ID="$PUBLIC_HOST"
 # the trial float: a separate small wallet, used only to give newcomers $1.10 once each
 export FLOAT_KEY="${MAINNET_FLOAT_KEY:-}" FLOAT_MAX_GRANTS="${FLOAT_MAX_GRANTS:-25}"
+# set only while the operator runs a test from this machine; empty on a normal start
+export FLOAT_EXEMPT_IPS="${FLOAT_EXEMPT_IPS:-}"
 unset QIE_PASS_BASE_URL QIE_PASS_PUBLIC_KEY QIE_PASS_SECRET_KEY ALLOW_LOCAL_WEBHOOKS RATE_IP_HOUR || true
 
 pkill -f "next start -p $PORT" 2>/dev/null || true
 pkill -f "cloudflared tunnel --url http://localhost:$PORT" 2>/dev/null || true
 [ "${SKIP_BUILD:-0}" = "1" ] || pnpm exec next build
-nohup pnpm exec next start -p $PORT > /tmp/tapname-public-app.log 2>&1 &
+# The tunnel keeps idle connections to the app for 90 seconds; the app must keep them longer, or a request sent on a
+# connection the app has just closed comes back as a 502.
+nohup pnpm exec next start -p $PORT --keepAliveTimeout 120000 > /tmp/tapname-public-app.log 2>&1 &
 # keep this machine awake while it serves the site
 pkill -f "caffeinate -ims -w" 2>/dev/null || true
 nohup caffeinate -ims -w $! > /dev/null 2>&1 &
 until curl -s -o /dev/null "http://localhost:$PORT/"; do sleep 1; done
 
 : > /tmp/tapname-tunnel.log
-nohup cloudflared tunnel --url "http://localhost:$PORT" --no-autoupdate > /tmp/tapname-tunnel.log 2>&1 &
+nohup cloudflared tunnel --url "http://localhost:$PORT" --proxy-keepalive-timeout 60s --no-autoupdate > /tmp/tapname-tunnel.log 2>&1 &
 TUNNEL=""
 for i in $(seq 1 60); do
   TUNNEL=$(grep -o 'https://[a-z0-9-]*\.trycloudflare\.com' /tmp/tapname-tunnel.log | head -1 || true)

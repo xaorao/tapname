@@ -1,0 +1,10 @@
+import { appendFileSync } from "node:fs";
+import { D, EV, bal, env, pub, qie } from "./lib.mjs";
+const label = process.argv[2] || "now";
+const list = { float: env.MAINNET_FLOAT_ADDRESS, deployer_fee_wallet: env.MAINNET_DEPLOYER_ADDRESS, relayer: env.MAINNET_RELAYER_ADDRESS, smoke_momo_owner: env.MAINNET_SMOKE_ADDRESS, checkout: D.checkout };
+const out = [`\n### Balances: ${label} (block ${await pub.getBlockNumber()})\n`, "| Wallet | Address | QIE |", "| --- | --- | --- |"];
+for (const [k, a] of Object.entries(list)) out.push(`| ${k} | \`${a}\` | ${qie(await bal(a))} |`);
+const dep = await pub.readContract({ address: D.entryPoint, abi: [{ type: "function", name: "balanceOf", stateMutability: "view", inputs: [{ type: "address" }], outputs: [{ type: "uint256" }] }], functionName: "balanceOf", args: [D.paymaster] });
+out.push(`| gas sponsor deposit | \`${D.paymaster}\` | ${qie(dep)} |`);
+appendFileSync(`${EV}/notes/money.md`, out.join("\n") + "\n");
+console.log(out.join("\n"));
