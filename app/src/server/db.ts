@@ -440,6 +440,26 @@ function migrate(d: DatabaseSync) {
     const has = (d.prepare(`PRAGMA table_info(${table})`).all() as { name: string }[]).some((c) => c.name === column);
     if (!has) d.exec(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
   }
+  // what moved in each transaction the product took part in, read from the chain (activity.ts)
+  d.exec(`CREATE TABLE IF NOT EXISTS traces (
+    tx_hash  TEXT PRIMARY KEY,
+    status   TEXT NOT NULL,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    block    INTEGER,
+    time     INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS traces_status ON traces (status);
+  CREATE TABLE IF NOT EXISTS moves (
+    tx_hash  TEXT NOT NULL,
+    idx      INTEGER NOT NULL,
+    sender   TEXT NOT NULL,
+    receiver TEXT NOT NULL,
+    token    TEXT NOT NULL,
+    amount   TEXT NOT NULL,
+    PRIMARY KEY (tx_hash, idx)
+  );
+  CREATE INDEX IF NOT EXISTS moves_sender ON moves (sender);
+  CREATE INDEX IF NOT EXISTS moves_receiver ON moves (receiver);`);
   // connection addresses written before they were kept as fingerprints
   for (const table of ["trial_grants", "relay_log"]) {
     const raw = d.prepare(`SELECT DISTINCT ip FROM ${table} WHERE ip NOT LIKE 'h:%' AND ip != 'unvouched'`).all() as { ip: string }[];

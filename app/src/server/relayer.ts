@@ -24,6 +24,7 @@ import { db, now } from "./db";
 import { env } from "./env";
 import { checkOperation, checkRate, type PolicyContext } from "./policy";
 import { ipKey } from "./ipkey";
+import { enqueueTrace } from "./activity";
 
 /** How long a sponsorship approval stays valid. Short, so an approval cannot be held and used later. */
 const SPONSOR_TTL = 180;
@@ -145,6 +146,7 @@ export function keeperWrite(request: Parameters<ReturnType<typeof wallet>["write
   return serial(async () => {
     const hash = await wallet().writeContract(request);
     await publicClient.waitForTransactionReceipt({ hash, timeout: 90_000 });
+    enqueueTrace(hash);
     return hash;
   });
 }
@@ -217,6 +219,7 @@ export async function send(op: UserOp, ip: string): Promise<SendResult> {
     // figure for a legacy transaction.
     const gasCost = receipt.gasUsed * (receipt.effectiveGasPrice || gasPrice);
     log(op.sender, ip, success ? "sent" : "failed", txHash, gasCost);
+    enqueueTrace(txHash);
     return {
       txHash,
       success,

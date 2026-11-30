@@ -6,6 +6,7 @@ import { getPrice } from "@/lib/price";
 import { campaignsAbi, escrowAbi, streamsAbi } from "@/lib/abi";
 import { ADDR, DEPLOY_BLOCK } from "@/lib/config";
 import { db, now } from "./db";
+import { enqueueTrace } from "./activity";
 
 /**
  * Copies the product's payment events from the chain into the database, so lists and totals are fast.
@@ -73,6 +74,8 @@ function startRun(): Promise<void> {
     void import("./webhooks").then((m) => m.pumpWebhooks()).catch(() => undefined);
     // Send finished campaigns' pledges on to their creators, or back to their backers.
     void import("./campaigns").then((m) => m.keepCampaigns()).catch(() => undefined);
+    // Read what moved in new transactions, for everyone's activity list.
+    void import("./activity").then((m) => m.syncMoves()).catch(() => undefined);
     void import("./streams").then((m) => m.keepStreams()).catch(() => undefined);
     void import("./deals").then((m) => m.keepDeals()).catch(() => undefined);
   });
@@ -117,6 +120,7 @@ async function run() {
         times.set(l.blockNumber, Number(b.timestamp));
       }
       const a = l.args;
+      enqueueTrace(l.transactionHash);
       // native QIE has 18 decimals, the price 8: cents = wei * price / 1e24. QUSDC has 6 decimals: cents = units / 1e4.
       const cents = a.token === "0x0000000000000000000000000000000000000000" ? (a.amount! * price + 5n * 10n ** 23n) / 10n ** 24n : a.amount! / 10_000n;
       insert.run(
@@ -154,6 +158,7 @@ async function run() {
     // Escrow deals: opened, then released to the seller or refunded to the buyer.
     const deals = await publicClient.getContractEvents({ address: ADDR.escrow, abi: escrowAbi, fromBlock: from, toBlock: to });
     for (const l of deals) {
+      enqueueTrace(l.transactionHash);
       if (l.eventName === "Opened") {
         const a = l.args;
         if (!times.has(l.blockNumber)) times.set(l.blockNumber, Number((await publicClient.getBlock({ blockNumber: l.blockNumber })).timestamp));
@@ -178,6 +183,7 @@ async function run() {
     // Campaigns: created, pledged to, cancelled, and each pledge sent on to the creator or back to its backer.
     const funding = await publicClient.getContractEvents({ address: ADDR.campaigns, abi: campaignsAbi, fromBlock: from, toBlock: to });
     for (const l of funding) {
+      enqueueTrace(l.transactionHash);
       if (l.eventName === "Created") {
         if (!times.has(l.blockNumber)) times.set(l.blockNumber, Number((await publicClient.getBlock({ blockNumber: l.blockNumber })).timestamp));
         d.prepare("INSERT OR IGNORE INTO campaigns (id, creator, goal, ends_at, ref, created_at, tx_hash) VALUES (?, ?, ?, ?, ?, ?, ?)").run(
@@ -200,6 +206,7 @@ async function run() {
     // Streams: opened, paid out in pieces, and sometimes stopped. The contract is read for the figures after each
     // event, so our copy is exactly what the chain holds.
     const flowing = await publicClient.getContractEvents({ address: ADDR.streams, abi: streamsAbi, fromBlock: from, toBlock: to });
+    for (const l of flowing) enqueueTrace(l.transactionHash);
     for (const id of new Set(flowing.map((l) => l.args.id!))) {
       const s = await publicClient.readContract({ address: ADDR.streams, abi: streamsAbi, functionName: "get", args: [id] });
       const opened = flowing.find((l) => l.eventName === "Opened" && l.args.id === id);

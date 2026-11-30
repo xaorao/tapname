@@ -8,6 +8,7 @@ import { db, now } from "./db";
 import { env } from "./env";
 import { HttpError } from "./http";
 import { ipKey } from "./ipkey";
+import { enqueueTrace } from "./activity";
 
 /** What a newcomer is given: enough for one $1 payment, plus a little for price movement. */
 const TRIAL_CENTS = 110;
@@ -60,6 +61,7 @@ export function giveTrial(wallet: Address, ip: string): Promise<{ txHash: Hex; a
       const r = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: 90_000 });
       if (r.status !== "success") throw new Error("reverted");
       db().prepare("UPDATE trial_grants SET tx_hash = ? WHERE wallet = ?").run(txHash, wallet.toLowerCase());
+      enqueueTrace(txHash);
       return { txHash, amount: amount.toString() };
     } catch {
       db().prepare("DELETE FROM trial_grants WHERE wallet = ? AND tx_hash = ''").run(wallet.toLowerCase());
