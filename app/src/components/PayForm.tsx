@@ -113,7 +113,7 @@ export function PayForm(p: Props) {
     fetch(`/api/trust?payee=${p.payee}`).then((r) => r.json()).then((j) => setPaidBefore(typeof j.paidBefore === "number" ? j.paidBefore : null)).catch(() => setPaidBefore(null));
   }, [account, p.payee]);
   const [code, setCode] = useState("");
-  const [applied, setApplied] = useState<{ code: string; percent: number } | null>(null);
+  const [applied, setApplied] = useState<{ code: string; percent: number; floored: boolean } | null>(null);
   const [codeError, setCodeError] = useState<string | null>(null);
 
   async function applyCode(bind = false): Promise<boolean> {
@@ -129,7 +129,8 @@ export function PayForm(p: Props) {
       return false;
     }
     setCodeError(null);
-    setApplied({ code: json.code, percent: json.percent });
+    // the discount stops at the smallest payment there is; say so rather than promise the full percentage
+    setApplied({ code: json.code, percent: json.percent, floored: Math.round((p.initialCents * (100 - json.percent)) / 100) < json.cents });
     setCents(json.cents);
     return true;
   }
@@ -363,7 +364,7 @@ export function PayForm(p: Props) {
               <input className="input" aria-label="Discount code" placeholder="Discount code (optional)" value={code} maxLength={24} disabled={busy} onChange={(e) => setCode(e.target.value.toUpperCase())} />
               <button type="button" className="btn small" disabled={busy || code.length < 3} onClick={() => applyCode()}>Apply</button>
             </div>
-            {applied && <p className="small strong" role="status">{applied.code}: {applied.percent}% off applied.</p>}
+            {applied && <p className="small strong" role="status">{applied.floored ? `${applied.code}: ${applied.percent}% off would go under $0.50, the least a payment can be, so the price is $0.50.` : `${applied.code}: ${applied.percent}% off applied.`}</p>}
             {codeError && <p className="small" role="alert">{codeError}</p>}
           </div>
         )}

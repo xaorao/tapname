@@ -37,6 +37,12 @@ test("a discount code and a parcel order", async ({ page, context, browser, prob
   await page.getByRole("button", { name: "Save code" }).click();
   await expect(page.getByTestId("code")).toContainText("FRIENDS50 · 50% off");
   await shot("70-codes");
+  // a code so deep it would go under the smallest payment: the price stops at $0.50, and the buyer is told why
+  await page.getByLabel("Code").fill("almostfree");
+  await page.getByLabel("Percent off").fill("99");
+  await page.getByLabel("Uses allowed (blank: no limit)").fill("");
+  await page.getByRole("button", { name: "Save code" }).click();
+  await expect(page.getByTestId("code").filter({ hasText: "ALMOSTFREE" })).toBeVisible();
 
   // the buyer uses the code
   const bc = await browser.newContext({ ...info.project.use });
@@ -47,6 +53,10 @@ test("a discount code and a parcel order", async ({ page, context, browser, prob
   await buyer.getByLabel("Discount code").fill("nosuchcode");
   await buyer.getByRole("button", { name: "Apply" }).click();
   await expect(buyer.getByText("That code is not known for this seller.")).toBeVisible();
+  await buyer.getByLabel("Discount code").fill("almostfree");
+  await buyer.getByRole("button", { name: "Apply" }).click();
+  await expect(buyer.getByText("ALMOSTFREE: 99% off would go under $0.50, the least a payment can be, so the price is $0.50.")).toBeVisible();
+  await expect(buyer.getByRole("button", { name: /Smile to pay \$0\.50/ })).toBeVisible();
   await buyer.getByLabel("Discount code").fill("friends50");
   await buyer.getByRole("button", { name: "Apply" }).click();
   await expect(buyer.getByText("FRIENDS50: 50% off applied.")).toBeVisible();
@@ -57,6 +67,10 @@ test("a discount code and a parcel order", async ({ page, context, browser, prob
   await sendQie((await buyer.getByTestId("address").textContent())!.trim() as `0x${string}`, "300");
   await expect(buyer.getByTestId("pocket")).toContainText("The money arrived", { timeout: 20_000 });
   await buyer.getByRole("link", { name: "Back to pay" }).click();
+  await buyer.getByLabel("Discount code").fill("almostfree");
+  await buyer.getByRole("button", { name: "Apply" }).click();
+  await expect(buyer.getByText("ALMOSTFREE: 99% off would go under $0.50, the least a payment can be, so the price is $0.50.")).toBeVisible();
+  await expect(buyer.getByRole("button", { name: /Smile to pay \$0\.50/ })).toBeVisible();
   await buyer.getByLabel("Discount code").fill("friends50");
   await buyer.getByRole("button", { name: "Apply" }).click();
   await buyer.getByRole("button", { name: /Smile to pay \$5\.00/ }).click();
@@ -113,7 +127,7 @@ test("a discount code and a parcel order", async ({ page, context, browser, prob
   await expect(buyer.getByTestId("order-status")).toContainText("JP123456789");
   // the code shows as used once
   await page.goto("/app/codes");
-  await expect(page.getByTestId("code")).toContainText("used 1 of 1");
+  await expect(page.getByTestId("code").filter({ hasText: "FRIENDS50" })).toContainText("used 1 of 1");
   await bc.close();
   await sc.close();
 });
