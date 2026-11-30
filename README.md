@@ -179,7 +179,7 @@ No contract that touches a payment has an owner, a pause or an upgrade. The fee 
 | --- | --- |
 | Innovation | A passkey that owns an on-chain account pays a human-readable name, with gas paid for it: `contracts/src/account/TapWallet.sol`, `contracts/src/Checkout.sol`, and receipt 2 on mainnet |
 | Technical quality | 125 contract tests on a fork of mainnet; 76 of 76 safeguards caught when removed (`contracts/script/mutate.sh`); two independent reviews before deployment, with what they found and what was fixed, in `BUILD_LOG.md`; each risk and its test in `THREAT_MODEL.md` |
-| User experience | The app itself, phone-first; 38 browser journeys at two sizes plus a screen-by-screen audit, in `TESTING.md` |
+| User experience | The app itself, phone-first; 52 browser journey files run at phone and desktop size (152 passing runs in the last full run) plus a screen-by-screen audit, and every feature used by hand on mainnet, in `TESTING.md` |
 | Mainnet integration | Nine verified contracts, the live app, and the [proof page](https://tapname.vercel.app/proof), which tries three attacks against the live checkout on every load |
 | Business potential | A 1% fee taken inside each payment, with no balances to hold and no card network. `PRD.md` and `FEATURES.md` |
 
@@ -219,7 +219,7 @@ pnpm test                     # unit tests: relayer rules, splitting, levels, le
 pnpm test:int                 # relayer and indexer against the local chain (stop the app server first)
 pnpm exec playwright install chromium
 script/local-prod.sh          # in another terminal: the production build, served against the local chain
-pnpm test:e2e                 # full journeys in a real browser with a virtual passkey (about 17 minutes)
+pnpm test:e2e                 # full journeys in a real browser with a virtual passkey (about 45 minutes)
 cd ../sdk && node --test      # the developer kit
 ```
 
