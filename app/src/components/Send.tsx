@@ -42,6 +42,8 @@ export function Send({ account }: { account: Account }) {
   const [to, setTo] = useState("");
   const [target, setTarget] = useState<Target>({ state: "empty" });
   const [amount, setAmount] = useState("");
+  // "Send everything": the whole balance to the wei, so nothing is left behind. Only where we pay the gas.
+  const [all, setAll] = useState(false);
   const [note, setNote] = useState("");
   const [price, setPrice] = useState<Price | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
@@ -142,7 +144,8 @@ export function Send({ account }: { account: Account }) {
     return () => clearTimeout(t);
   }, [to]);
 
-  const press = (k: (typeof KEYS)[number]) =>
+  const press = (k: (typeof KEYS)[number]) => {
+    setAll(false);
     setAmount((a) => {
       if (k === "del") return a.slice(0, -1);
       if (k === ".") return a.includes(".") ? a : (a || "0") + ".";
@@ -151,15 +154,18 @@ export function Send({ account }: { account: Account }) {
       if (a.length >= 7) return a;
       return a === "0" ? k : a + k;
     });
+  };
 
-  const cents = Math.round(Number(amount || "0") * 100);
-  const wei = price && cents > 0 ? centsToWei(cents, price) : 0n;
-  const shown = `$${amount || "0"}`;
+  const canSendAll = account.kind !== "wallet" && balance !== null && balance > 0n;
+  const sendingAll = all && canSendAll;
+  const cents = sendingAll && price ? weiToCents(balance!, price) : Math.round(Number(amount || "0") * 100);
+  const wei = sendingAll ? balance! : price && cents > 0 ? centsToWei(cents, price) : 0n;
+  const shown = sendingAll && price ? formatUsd(cents) : `$${amount || "0"}`;
   const busy = stage !== "idle";
   const isPay = mode === "pay";
   const viaCheckout = target.state === "name";
   const tooMuch = balance !== null && wei > balance;
-  const canPay = isPay && (target.state === "name" || target.state === "address") && cents >= 1 && !!price && !tooMuch && !busy;
+  const canPay = isPay && (target.state === "name" || target.state === "address") && (cents >= 1 || (sendingAll && wei > 0n)) && !!price && !tooMuch && !busy;
 
   async function pay() {
     if (target.state !== "name" && target.state !== "address") return;
@@ -241,6 +247,11 @@ export function Send({ account }: { account: Account }) {
                 ? `You have ${formatUsd(weiToCents(balance, price))}`
                 : " "}
         </span>
+        {isPay && canSendAll && (
+          <button type="button" className={`btn small ${sendingAll ? "accent" : ""}`} aria-pressed={sendingAll} onClick={() => { setAll(!sendingAll); setAmount(""); }} disabled={busy}>
+            {sendingAll ? "Sending everything" : "Send everything"}
+          </button>
+        )}
       </div>
 
       {((isPay && viaCheckout) || mode === "ask") && (
