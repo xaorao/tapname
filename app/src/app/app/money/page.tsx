@@ -6,7 +6,9 @@ import { AppShell, ScreenHeader } from "@/components/AppShell";
 import type { Account } from "@/lib/account";
 import { Icon } from "@/components/Icon";
 import { Mochi } from "@/components/Mochi";
+import { erc20Abi } from "@/lib/abi";
 import { publicClient } from "@/lib/chain";
+import { ADDR } from "@/lib/config";
 import { plural, timeAgo } from "@/lib/format";
 import { type Price, formatQie, formatUsd, getPrice, weiToCents } from "@/lib/price";
 import { useDashboard } from "@/lib/useDashboard";
@@ -17,11 +19,16 @@ const DAY = ["S", "M", "T", "W", "T", "F", "S"];
 function Money({ account }: { account: Account }) {
   const { data, error } = useDashboard();
   const [balance, setBalance] = useState<bigint | null>(null);
+  // dollars held as QUSDC, for instance from a page set to be paid in dollars (6 decimals)
+  const [dollars, setDollars] = useState<bigint | null>(null);
   const [price, setPrice] = useState<Price | null>(null);
 
   useEffect(() => {
     let alive = true;
-    const read = () => publicClient.getBalance({ address: account.wallet }).then((b) => alive && setBalance(b)).catch(() => undefined);
+    const read = () => {
+      publicClient.getBalance({ address: account.wallet }).then((b) => alive && setBalance(b)).catch(() => undefined);
+      publicClient.readContract({ address: ADDR.qusdc, abi: erc20Abi, functionName: "balanceOf", args: [account.wallet] }).then((d) => alive && setDollars(d)).catch(() => undefined);
+    };
     read();
     getPrice().then((p) => alive && setPrice(p)).catch(() => undefined);
     const t = setInterval(read, 4000);
@@ -41,9 +48,13 @@ function Money({ account }: { account: Account }) {
       <section className="card bg-pink-soft stack" style={{ borderRadius: 28, gap: 4, boxShadow: "0 6px 0 var(--ink)", position: "relative", overflow: "hidden" }} aria-label="Balance">
         <span className="strong" style={{ fontSize: 13 }}>In your account now</span>
         <span className="display" style={{ fontSize: 38, lineHeight: 1.1 }} data-testid="balance">
-          {balance === null ? "…" : price ? formatUsd(weiToCents(balance, price)) : `${formatQie(balance)} QIE`}
+          {balance === null ? "…" : price ? formatUsd(weiToCents(balance, price) + Number((dollars ?? 0n) / 10_000n)) : `${formatQie(balance)} QIE`}
         </span>
-        <span className="small">{balance === null ? "" : `${formatQie(balance)} QIE · already yours, nothing to withdraw`}</span>
+        <span className="small" data-testid="balance-parts">
+          {balance === null
+            ? ""
+            : `${formatQie(balance)} QIE${dollars ? ` · $${(Number(dollars) / 1e6).toFixed(Number(dollars) % 10_000 === 0 ? 2 : 3)} in dollars (QUSDC)` : ""} · already yours, nothing to withdraw`}
+        </span>
         <div style={{ position: "absolute", right: 12, top: 10 }}><Mochi mood="joy" size={70} /></div>
         <div className="row wrap" style={{ marginTop: 6, gap: 8, position: "relative" }}>
           <Link href="/add-money?back=/app/money" className="btn small">Add money</Link>

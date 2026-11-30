@@ -172,8 +172,92 @@ function Keys({ account }: { account: Account }) {
       <div className="stack push" style={{ gap: 6 }}>
         <p className="small muted center">Your money lives in your own account. We cannot move it, hold it or freeze it.</p>
         <button type="button" className="btn ghost" onClick={() => signOut()}>Sign out</button>
+        <LeavePage account={account} />
       </div>
     </>
+  );
+}
+
+/**
+ * Leaving: deletes the page and the personal data around it, after the page's name is typed. Refused while money is
+ * still waiting on the page. The account, its money and its keys stay, so the person can still send everything out.
+ */
+function LeavePage({ account }: { account: Account }) {
+  const { refresh } = useAccount();
+  const handle = account.page?.handle ?? "";
+  const [open, setOpen] = useState(false);
+  const [waiting, setWaiting] = useState<string[] | null>(null);
+  const [typed, setTyped] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [gone, setGone] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    api<{ open: string[] }>("/api/account/leave").then((r) => setWaiting(r.open)).catch(() => setWaiting([]));
+  }, [open]);
+
+  const leave = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await api<{ handle: string }>("/api/account/leave", { method: "POST", body: JSON.stringify({ confirm: typed }) });
+      setGone(r.handle);
+      await refresh();
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (gone) {
+    return (
+      <p role="status" className="notice good" data-testid="page-deleted">
+        Your page {gone} and its data are deleted. Your account and its money are still yours: you can send everything out from Send.
+      </p>
+    );
+  }
+  if (!handle) return null;
+  if (!open) {
+    return (
+      <button type="button" className="btn ghost small" onClick={() => setOpen(true)} data-testid="leave-open">
+        Delete my page
+      </button>
+    );
+  }
+  return (
+    <section className="card stack" style={{ borderRadius: 22, gap: 8 }} aria-label="Delete my page" data-testid="leave">
+      <h2 className="display" style={{ fontSize: 16 }}>Delete my page</h2>
+      <p className="small" style={{ fontSize: 13 }}>
+        This deletes {handle}, its blocks, your files and lessons, your codes, the orders you received, your notes,
+        reviews and follows. People who bought something from you can no longer open it. The name becomes free for
+        someone else.
+      </p>
+      <p className="small" style={{ fontSize: 13 }}>
+        Your account on the QIE chain and every coin in it stay yours, and so do your keys: you can still sign in and
+        send everything out. Receipts stay, because they are public records on the chain.
+      </p>
+      {waiting === null ? (
+        <p className="small muted">Checking whether any money is still waiting on your page…</p>
+      ) : waiting.length > 0 ? (
+        <p className="notice warn" data-testid="leave-waiting">
+          Not yet: {waiting.join(", and ")}. They settle on their own. You can delete the page once they have.
+        </p>
+      ) : (
+        <>
+          <label className="field" style={{ minHeight: 48, boxShadow: "none" }}>
+            <span className="sr-only">Type {handle} to confirm</span>
+            <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`Type ${handle} to confirm`} autoComplete="off" autoCapitalize="none" spellCheck={false} />
+          </label>
+          <button type="button" className="btn block bg-pink-soft" disabled={busy || typed.trim().toLowerCase() !== handle} onClick={() => void leave()}>
+            {busy ? "Deleting…" : `Delete ${handle} for good`}
+          </button>
+        </>
+      )}
+      {error && <p role="alert" className="notice bad">{error}</p>}
+      <button type="button" className="btn small" onClick={() => { setOpen(false); setTyped(""); setError(null); }} disabled={busy}>Keep my page</button>
+    </section>
   );
 }
 
@@ -271,6 +355,7 @@ function WalletMe({ account }: { account: Account }) {
       <div className="stack push" style={{ gap: 6 }}>
         <p className="small muted center">Your money lives in your own wallet. We cannot move it, hold it or freeze it.</p>
         <button type="button" className="btn ghost" onClick={() => signOut()}>Sign out</button>
+        <LeavePage account={account} />
       </div>
     </>
   );

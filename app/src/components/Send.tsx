@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { type Address, type Hex, encodeFunctionData, zeroAddress } from "viem";
-import { checkoutAbi } from "@/lib/abi";
+import { checkoutAbi, erc20Abi } from "@/lib/abi";
 import { api } from "@/lib/account";
 import { publicClient } from "@/lib/chain";
 import { ADDR, CHECKOUT } from "@/lib/config";
@@ -47,6 +47,9 @@ export function Send({ account }: { account: Account }) {
   const [note, setNote] = useState("");
   const [price, setPrice] = useState<Price | null>(null);
   const [balance, setBalance] = useState<bigint | null>(null);
+  // dollars held as QUSDC (6 decimals), and whether this payment is made in them
+  const [dollarsHeld, setDollarsHeld] = useState<bigint | null>(null);
+  const [token, setToken] = useState<"qie" | "qusdc">("qie");
   const [stage, setStage] = useState<"idle" | "approve" | "sending">("idle");
   const [error, setError] = useState<string | null>(null);
   const [origin, setOrigin] = useState("");
@@ -55,6 +58,7 @@ export function Send({ account }: { account: Account }) {
     setOrigin(window.location.origin);
     getPrice().then(setPrice).catch(() => undefined);
     publicClient.getBalance({ address: account.wallet }).then(setBalance).catch(() => undefined);
+    publicClient.readContract({ address: ADDR.qusdc, abi: erc20Abi, functionName: "balanceOf", args: [account.wallet] }).then(setDollarsHeld).catch(() => undefined);
   }, [account.wallet]);
 
   // Money links made on this device that nobody has collected yet.
@@ -156,22 +160,28 @@ export function Send({ account }: { account: Account }) {
     });
   };
 
-  const canSendAll = account.kind !== "wallet" && balance !== null && balance > 0n;
+  // Paying in dollars: only for a payment (not a link or a request), and only with dollars to pay from.
+  const holdsDollars = (dollarsHeld ?? 0n) > 0n;
+  const useDollars = mode === "pay" && token === "qusdc" && holdsDollars;
+  // In QIE, everything can go only where we pay the gas; in dollars, the gas is paid in QIE and the dollars all go.
+  const canSendAll = useDollars ? holdsDollars : account.kind !== "wallet" && balance !== null && balance > 0n;
   const sendingAll = all && canSendAll;
-  const cents = sendingAll && price ? weiToCents(balance!, price) : Math.round(Number(amount || "0") * 100);
-  const wei = sendingAll ? balance! : price && cents > 0 ? centsToWei(cents, price) : 0n;
-  const shown = sendingAll && price ? formatUsd(cents) : `$${amount || "0"}`;
+  const dollarText = (u: bigint) => "$" + (Number(u) / 1e6).toFixed(u % 10_000n === 0n ? 2 : 3);
+  const cents = sendingAll ? (useDollars ? Number(dollarsHeld! / 10_000n) : price ? weiToCents(balance!, price) : 0) : Math.round(Number(amount || "0") * 100);
+  const units = useDollars ? (sendingAll ? dollarsHeld! : BigInt(cents) * 10_000n) : 0n;
+  const wei = useDollars ? 0n : sendingAll ? balance! : price && cents > 0 ? centsToWei(cents, price) : 0n;
+  const shown = sendingAll ? (useDollars ? dollarText(units) : price ? formatUsd(cents) : "$0") : `$${amount || "0"}`;
   const busy = stage !== "idle";
   const isPay = mode === "pay";
   const viaCheckout = target.state === "name";
-  const tooMuch = balance !== null && wei > balance;
-  const canPay = isPay && (target.state === "name" || target.state === "address") && (cents >= 1 || (sendingAll && wei > 0n)) && !!price && !tooMuch && !busy;
+  const tooMuch = useDollars ? units > dollarsHeld! : balance !== null && wei > balance;
+  const canPay = isPay && (target.state === "name" || target.state === "address") && (cents >= 1 || (sendingAll && (useDollars ? units > 0n : wei > 0n))) && !!price && !tooMuch && !busy;
 
   async function pay() {
     if (target.state !== "name" && target.state !== "address") return;
     setError(null);
     try {
-      let call;
+      let calls: { target: Address; value: bigint; data: Hex }[];
       if (target.state === "name") {
         let memoHash = ZERO32;
         const body = note.trim();
@@ -180,15 +190,20 @@ export function Send({ account }: { account: Account }) {
           memoHash = noteHash(salt, body);
           await api("/api/notes", { method: "POST", body: JSON.stringify({ memoHash, salt, body }) });
         }
-        call = {
-          target: ADDR.checkout,
-          value: wei,
-          data: encodeFunctionData({ abi: checkoutAbi, functionName: "payNative", args: [{ name: target.qieName ?? "", payee: target.payee, ref: ZERO32, memoHash, affiliate: zeroAddress }] }),
-        };
+        const args = { name: target.qieName ?? "", payee: target.payee, ref: ZERO32, memoHash, affiliate: zeroAddress };
+        calls = useDollars
+          ? [
+              // one approval for exactly what is paid; the checkout takes it, pays the owner and keeps nothing
+              { target: ADDR.qusdc, value: 0n, data: encodeFunctionData({ abi: erc20Abi, functionName: "approve", args: [ADDR.checkout, units] }) },
+              { target: ADDR.checkout, value: 0n, data: encodeFunctionData({ abi: checkoutAbi, functionName: "payQusdc", args: [args, units] }) },
+            ]
+          : [{ target: ADDR.checkout, value: wei, data: encodeFunctionData({ abi: checkoutAbi, functionName: "payNative", args: [args] }) }];
       } else {
-        call = { target: target.payee, value: wei, data: "0x" as Hex };
+        calls = useDollars
+          ? [{ target: ADDR.qusdc, value: 0n, data: encodeFunctionData({ abi: erc20Abi, functionName: "transfer", args: [target.payee, units] }) }]
+          : [{ target: target.payee, value: wei, data: "0x" as Hex }];
       }
-      const r = await sendCalls(account, [call], setStage);
+      const r = await sendCalls(account, calls, setStage);
       router.push(r.receiptIds[0] ? `/r/${r.receiptIds[0]}?new=1` : "/app/money");
     } catch (e) {
       setStage("idle");
@@ -241,12 +256,22 @@ export function Send({ account }: { account: Account }) {
             ? wei > 0n ? `${formatQie(wei)} QIE goes into the link` : "Send money to someone who has no account yet"
             : !isPay
             ? "They get a link and pay with one tap"
-            : wei > 0n
-              ? `${formatQie(wei)} QIE${viaCheckout ? ` · they get ${formatUsd(weiToCents(wei - (wei * BigInt(CHECKOUT.feeBps)) / 10_000n, price!))} after the 1% fee` : ""}`
-              : balance !== null && price
-                ? `You have ${formatUsd(weiToCents(balance, price))}`
-                : " "}
+            : useDollars && units > 0n
+              ? `${dollarText(units)} in QUSDC${viaCheckout ? ` · they get ${dollarText(units - (units * BigInt(CHECKOUT.feeBps)) / 10_000n)} after the 1% fee` : ""}`
+              : useDollars
+                ? `You have ${dollarText(dollarsHeld!)} in dollars`
+                : wei > 0n
+                  ? `${formatQie(wei)} QIE${viaCheckout ? ` · they get ${formatUsd(weiToCents(wei - (wei * BigInt(CHECKOUT.feeBps)) / 10_000n, price!))} after the 1% fee` : ""}`
+                  : balance !== null && price
+                    ? `You have ${formatUsd(weiToCents(balance, price))}`
+                    : " "}
         </span>
+        {isPay && holdsDollars && (
+          <div className="row" role="radiogroup" aria-label="Pay with" style={{ gap: 6 }}>
+            <button type="button" role="radio" aria-checked={!useDollars} className={`btn small ${!useDollars ? "primary" : ""}`} onClick={() => { setToken("qie"); setAll(false); }} disabled={busy}>QIE</button>
+            <button type="button" role="radio" aria-checked={useDollars} className={`btn small ${useDollars ? "primary" : ""}`} onClick={() => { setToken("qusdc"); setAll(false); }} disabled={busy} data-testid="send-qusdc">Dollars (QUSDC)</button>
+          </div>
+        )}
         {isPay && canSendAll && (
           <button type="button" className={`btn small ${sendingAll ? "accent" : ""}`} aria-pressed={sendingAll} onClick={() => { setAll(!sendingAll); setAmount(""); }} disabled={busy}>
             {sendingAll ? "Sending everything" : "Send everything"}
