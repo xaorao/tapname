@@ -25,6 +25,12 @@ test("a booking and a paid question, settled through escrow", async ({ page, con
   await page.getByRole("button", { name: /^Booking/ }).click();
   await page.getByLabel("Title").fill("Doodle your pet with me");
   await expect(page.getByText("No times yet.")).toBeVisible();
+  // a time twenty minutes away could never be booked: it is refused, with the reason
+  const soon = new Date(Date.now() + 20 * 60_000);
+  await page.getByLabel("A time you offer").fill(new Date(soon.getTime() - soon.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
+  await page.getByRole("button", { name: "Add time" }).click();
+  await expect(page.getByText("Pick a time at least an hour from now.")).toBeVisible();
+  await expect(page.getByText("No times yet.")).toBeVisible();
   await page.getByLabel("A time you offer").fill(local);
   await page.getByRole("button", { name: "Add time" }).click();
   await expect(page.getByText("No times yet.")).toHaveCount(0);

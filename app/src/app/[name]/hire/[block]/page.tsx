@@ -5,6 +5,7 @@ import { stageRef } from "@/lib/blocks";
 import { formatUsd } from "@/lib/price";
 import { priceProp } from "@/server/price-prop";
 import { lookup } from "@/server/profile";
+import { plural } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Commission" };
@@ -53,7 +54,7 @@ export default async function HirePage({ params }: Props) {
           terms: [
             ...b.stages.map((s, i) => `Step ${i + 1}, ${s.title}: ${formatUsd(s.price)}, held on its own.`),
             `${who} delivers each step. You release that step's money when you have seen it.`,
-            `${who} has ${b.days} days. Any step you have not released by then comes back to you.`,
+            `${who} has ${plural(b.days, "day")}. Any step you have not released by then comes back to you.`,
             `${who} can refund any step at any time.`,
           ],
         }}

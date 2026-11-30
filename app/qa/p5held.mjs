@@ -67,6 +67,7 @@ if (stage === "book") {
   const f = await person(FAN, { size: "desktop", theme: "dark" });
   await passkey(f);
   const p = f.page;
+  await p.goto(`${BASE}/`);
   const wallet = (await p.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet));
   st.fan = wallet;
   await step(f, L, "the fan picks the far time and is told the money waits and can come back until 1 hour before", async () => {

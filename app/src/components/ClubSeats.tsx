@@ -7,6 +7,7 @@ import { api, useAccount } from "@/lib/account";
 import type { Tier } from "@/lib/blocks";
 import { daysLeft } from "@/lib/membership";
 import { formatUsd } from "@/lib/price";
+import { plural } from "@/lib/format";
 
 type Reply = { signedIn: boolean; owner: boolean; membership: { tierId: string; tierIndex: number; tierName: string; until: number; trial?: boolean } | null; taken: Record<string, number> };
 const TINT = ["bg-mint", "bg-pink-soft", "bg-lavender"];
@@ -58,7 +59,7 @@ export function ClubSeats({ owner, slug, clubId, tiers, trialDays }: { owner: Ad
               </span>
               {t.perks && <span style={{ fontSize: 13, fontWeight: 700, overflowWrap: "anywhere" }}>{t.perks}</span>}
               {i > 0 && <span className="small">Includes everything in {tiers[i - 1].name}.</span>}
-              {t.limit > 0 && <span className="small strong">{full(t) ? "Full for now" : `${t.limit - (reply?.taken[t.id] ?? 0)} of ${t.limit} seats left`}</span>}
+              {t.limit > 0 && <span className="small strong">{full(t) ? "Full for now" : `${t.limit - (reply?.taken[t.id] ?? 0)} of ${plural(t.limit, "seat")} left`}</span>}
               {m?.tierId === t.id && <span className="pill" style={{ alignSelf: "flex-start" }}>your seat</span>}
             </button>
           );
@@ -75,7 +76,7 @@ export function ClubSeats({ owner, slug, clubId, tiers, trialDays }: { owner: Ad
           </Link>
         )}
         {trialDays > 0 && !m && !reply?.owner && (
-          <button type="button" className="btn block" onClick={trial}>Try {tiers[0].name} free for {trialDays} days</button>
+          <button type="button" className="btn block" onClick={trial}>Try {tiers[0].name} free for {plural(trialDays, "day")}</button>
         )}
         {account === null && <button type="button" className="btn ghost" onClick={() => signIn().catch(() => undefined)}>I am already a member: sign in</button>}
       </div>

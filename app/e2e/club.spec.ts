@@ -144,7 +144,7 @@ test("a free trial opens the club once, and a full seat takes no one new", async
   const trier = await tc.newPage();
   await addPasskeyDevice(tc, trier);
   await trier.goto(clubUrl);
-  await expect(trier.getByText("1 of 1 seats left")).toBeVisible();
+  await expect(trier.getByText("1 of 1 seat left")).toBeVisible();
   await trier.getByRole("button", { name: "Try Friend free for 7 days" }).click();
   await expect(trier.getByTestId("membership")).toContainText("You are on a free trial: Friend, for 7 more days");
   await trier.screenshot({ path: `e2e/shots/${info.project.name}/85-trial.png`, fullPage: true });

@@ -4,6 +4,7 @@ import { PayForm } from "@/components/PayForm";
 import { packRef } from "@/lib/blocks";
 import { priceProp } from "@/server/price-prop";
 import { lookup } from "@/server/profile";
+import { plural } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Buy a package", robots: { index: false } };
@@ -27,7 +28,7 @@ export default async function PackPage({ params }: { params: Promise<{ name: str
         displayName={who}
         receiveQusdc={!!profile.page?.receiveQusdc}
         received={profile.received}
-        title={`${b.packSessions} sessions: ${b.title}`}
+        title={`${plural(b.packSessions, "session")}: ${b.title}`}
         subtitle={`${b.minutes} minutes each. You pick the times afterwards. This goes straight to ${who}; it is not held.`}
         amounts={[b.packPrice]}
         initialCents={b.packPrice}

@@ -10,8 +10,13 @@ test("a page's share preview points at this site and loads", async ({ page, cont
   await expect(page).toHaveURL(/\/app\?welcome=1/, { timeout: 30_000 });
 
   const site = new URL(page.url()).origin;
-  const html = await (await page.request.get(`/${handle}`)).text();
-  const images = [...html.matchAll(/<meta (?:property|name)="(?:og|twitter):image" content="([^"]+)"/g)].map((m) => m[1]);
+  const images: string[] = [];
+  for (const path of [`/${handle}`, "/"]) {
+    const html = await (await page.request.get(path)).text();
+    const found = [...html.matchAll(/<meta (?:property|name)="(?:og|twitter):image" content="([^"]+)"/g)].map((m) => m[1]);
+    expect(found.length, `${path} has a share picture`).toBeGreaterThan(0);
+    images.push(...found);
+  }
   expect(images.length).toBeGreaterThan(0);
   for (const src of images) {
     const url = new URL(src);

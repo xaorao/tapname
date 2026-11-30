@@ -7,6 +7,7 @@ import { api, useAccount } from "@/lib/account";
 import type { BookingBlock } from "@/lib/blocks";
 import { formatUsd } from "@/lib/price";
 import { LocalTime } from "./LocalTime";
+import { plural } from "@/lib/format";
 
 type Reply = { owner: boolean; credits: { bought: number; used: number; left: number } | null; mine: string[]; booked?: { slot: string; who: string }[]; free: string[] };
 
@@ -82,7 +83,7 @@ export function PackPanel({ owner, slug, block }: { owner: Address; slug: string
       ) : (
         <>
           <div className="row between">
-            <span className="display" style={{ fontSize: 16 }}>{block.packSessions} sessions for {formatUsd(block.packPrice).replace(".00", "")}</span>
+            <span className="display" style={{ fontSize: 16 }}>{plural(block.packSessions, "session")} for {formatUsd(block.packPrice).replace(".00", "")}</span>
             {saving > 0 && <span className="pill bg-butter">save {formatUsd(saving).replace(".00", "")}</span>}
           </div>
           <p className="small">That is {formatUsd(each)} a session. Book each one when you like. Paid to the seller up front, not held in the locked box.</p>

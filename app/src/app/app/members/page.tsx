@@ -25,7 +25,7 @@ function Members() {
         {members?.map((m) => (
           <div key={m.who} className="card flat row between" style={{ borderRadius: 18 }} data-testid="member">
             <span className="strong" style={{ fontSize: 14.5 }}>{m.who}</span>
-            <span className="small">{m.tierName} · {daysLeft(m.until, now)} days left</span>
+            <span className="small">{m.tierName} · {plural(daysLeft(m.until, now), "day")} left</span>
           </div>
         ))}
       </div>

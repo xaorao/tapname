@@ -22,9 +22,13 @@ export const slotLabel = (iso: string) =>
 /** A paid session at a time the owner offers. The buyer's money waits in escrow until the session time has passed. */
 export function BookingEditor({ block, onChange }: { block: BookingBlock; onChange: (c: Partial<BookingBlock>) => void }) {
   const [when, setWhen] = useState("");
+  const [soon, setSoon] = useState(false);
   const add = () => {
     const t = new Date(when);
-    if (Number.isNaN(t.getTime()) || t.getTime() < Date.now()) return;
+    if (Number.isNaN(t.getTime())) return;
+    // a time under an hour away could never be booked, so it is not added
+    if (t.getTime() < Date.now() + 3600_000) return setSoon(true);
+    setSoon(false);
     t.setSeconds(0, 0);
     const iso = t.toISOString();
     if (!block.slots.includes(iso)) onChange({ slots: [...block.slots, iso].sort() });
@@ -65,10 +69,12 @@ export function BookingEditor({ block, onChange }: { block: BookingBlock; onChan
       {block.packSessions >= 2 && block.packPrice < 50 && <p className="notice warn">Give the package a price of at least $0.50, or clear the sessions.</p>}
       <fieldset className="stack" style={{ gap: 6, border: 0, padding: 0, margin: 0 }}>
         <legend className="label" style={{ padding: 0, marginBottom: 4 }}>Times you offer (your local time)</legend>
+        <p className="small muted" style={{ margin: 0 }}>A time can be booked until an hour before it starts.</p>
         <div className="row">
-          <input className="input" type="datetime-local" aria-label="A time you offer" value={when} onChange={(e) => setWhen(e.target.value)} />
+          <input className="input" type="datetime-local" aria-label="A time you offer" value={when} onChange={(e) => { setWhen(e.target.value); setSoon(false); }} />
           <button type="button" className="btn small primary" onClick={add} disabled={!when}>Add time</button>
         </div>
+        {soon && <p className="notice warn" role="alert">Pick a time at least an hour from now. Sooner than that, nobody could book it.</p>}
         {block.slots.length === 0 && <p className="notice warn">No times yet. People cannot book until you add one.</p>}
         <div className="row wrap">
           {block.slots.map((s) => (

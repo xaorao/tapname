@@ -4,6 +4,7 @@ import { PayForm } from "@/components/PayForm";
 import { blockRef } from "@/lib/blocks";
 import { priceProp } from "@/server/price-prop";
 import { lookup } from "@/server/profile";
+import { plural } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Ask a question" };
@@ -42,9 +43,9 @@ export default async function AskPage({ params }: { params: Promise<{ name: stri
           releaseAt: 0,
           expiresAt,
           terms: [
-            `${who} has ${b.days} days to answer.`,
+            `${who} has ${plural(b.days, "day")} to answer.`,
             "When the answer is ready, you release the payment to read it.",
-            `No answer in ${b.days} days, or ${who} declines: you get all of it back.`,
+            `No answer in ${plural(b.days, "day")}, or ${who} declines: you get all of it back.`,
             "If you never open the answer, the money returns to you at the end of that time.",
           ],
         }}

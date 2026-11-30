@@ -11,6 +11,7 @@ import { api, type Account } from "@/lib/account";
 import { ADDR } from "@/lib/config";
 import { formatUsd } from "@/lib/price";
 import { sendCalls } from "@/lib/send";
+import { plural } from "@/lib/format";
 
 type About = { kind: "booking"; title: string; slot: string; minutes: number } | { kind: "ask"; title: string } | { kind: "unknown"; title: string };
 type Deal = {
@@ -110,7 +111,7 @@ function Card({ d, account, onChange }: { d: Deal; account: Account; onChange: (
         ) : open && d.answered && !expired ? (
           <p className="notice good">Your answer is ready. Release the payment to read it.</p>
         ) : open && !expired ? (
-          <p className="small muted">Waiting for an answer. {days(d.expiresAt, now)} days left, then your money comes back.</p>
+          <p className="small muted">Waiting for an answer. {plural(days(d.expiresAt, now), "day")} left, then your money comes back.</p>
         ) : null
       )}
 

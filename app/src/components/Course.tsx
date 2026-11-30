@@ -141,7 +141,7 @@ export function CourseOutline({ owner, slug, block }: { owner: Address; slug: st
               <span className="stack grow" style={{ gap: 0, minWidth: 0 }}>
                 <span className="strong" style={{ fontSize: 15, overflowWrap: "anywhere" }}>{l.title}</span>
                 <span className="small muted" style={{ fontSize: 12 }}>
-                  {l.done ? "done" : l.state.why === "preview" ? "free preview" : l.state.why === "not-yet" ? `opens ${waitText(l.state.opensAt!, now)}` : l.state.why === "not-bought" ? (l.afterDays ? `for buyers, ${l.afterDays} days in` : "for buyers") : l.state.why === "owner" ? (l.ready ? (l.free ? "free preview" : l.afterDays ? `opens after ${l.afterDays} days` : "opens at once") : "no words yet") : "open"}
+                  {l.done ? "done" : l.state.why === "preview" ? "free preview" : l.state.why === "not-yet" ? `opens ${waitText(l.state.opensAt!, now)}` : l.state.why === "not-bought" ? (l.afterDays ? `for buyers, ${plural(l.afterDays, "day")} in` : "for buyers") : l.state.why === "owner" ? (l.ready ? (l.free ? "free preview" : l.afterDays ? `opens after ${plural(l.afterDays, "day")}` : "opens at once") : "no words yet") : "open"}
                 </span>
               </span>
             </>

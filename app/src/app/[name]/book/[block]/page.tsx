@@ -10,6 +10,7 @@ import { formatUsd } from "@/lib/price";
 import { freeSlots } from "@/server/deals";
 import { priceProp } from "@/server/price-prop";
 import { lookup } from "@/server/profile";
+import { plural } from "@/lib/format";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Book a session" };
@@ -57,7 +58,7 @@ export default async function BookPage({ params, searchParams }: Props) {
             releaseAt,
             expiresAt: releaseAt + 30 * 86400,
             terms: [
-              canCancel ? `You can cancel for a full refund until ${b.cancelHours} hours before the start.` : "This is too close to the start to cancel yourself.",
+              canCancel ? `You can cancel for a full refund until ${b.cancelHours === 0 ? "the start" : `${plural(b.cancelHours, "hour")} before the start`}.` : "This is too close to the start to cancel yourself.",
               `${who} can refund you at any time.`,
               `${who} can collect the payment from one hour after the start.`,
               "You can release it earlier yourself, from Your deals.",
@@ -103,7 +104,7 @@ export default async function BookPage({ params, searchParams }: Props) {
             <span className="display" style={{ fontSize: 15 }}>Your money waits in a locked box</span>
           </div>
           <p className="small" style={{ fontSize: 13 }}>
-            It goes to {who} only after the session time. Cancel up to {b.cancelHours} hours before and it all comes back. Nobody, including us, can open the box.
+            It goes to {who} only after the session time. Cancel up to {b.cancelHours === 0 ? "the start" : `${plural(b.cancelHours, "hour")} before`} and it all comes back. Nobody, including us, can open the box.
           </p>
         </section>
       </div>

@@ -226,7 +226,7 @@ export function PublicPage(p: PublicPageProps) {
                 <span className="icon-tile bg-mint"><Icon name={b.type === "booking" ? "calendar" : "note"} size={18} /></span>
                 <span className="stack grow" style={{ gap: 0, minWidth: 0 }}>
                   <span className="strong" style={{ fontSize: 15.5, overflowWrap: "anywhere" }}>{b.title}</span>
-                  <span className="small muted" style={{ fontSize: 12 }}>{b.type === "booking" ? `${b.minutes} minutes · money held safely until the session` : `answered in ${b.days} days or your money back`}</span>
+                  <span className="small muted" style={{ fontSize: 12 }}>{b.type === "booking" ? `${b.minutes} minutes · money held safely until the session` : `answered in ${plural(b.days, "day")} or your money back`}</span>
                 </span>
                 <span className="display" style={{ fontSize: 15 }}>{formatUsd(b.price).replace(".00", "")}</span>
               </Link>

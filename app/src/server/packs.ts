@@ -7,6 +7,7 @@ import { freeSlots } from "./deals";
 import { HttpError } from "./http";
 import { syncReceipts } from "./indexer";
 import { labelFor } from "./labels";
+import { plural } from "@/lib/format";
 
 /** A payment is quoted at one moment and valued at another; this much drift is forgiven. */
 const PRICE_TOLERANCE = 0.95;
@@ -42,7 +43,7 @@ export async function bookWithCredit(buyer: Address, owner: Address, b: BookingB
 
 /** The buyer gives a time back, until the block's cancel window closes. The session returns to their package. */
 export function cancelCreditBooking(buyer: Address, owner: Address, b: BookingBlock, slot: string) {
-  if (Date.parse(slot) / 1000 - b.cancelHours * 3600 <= now()) throw new HttpError(`It is too close to the start to cancel. Cancelling closes ${b.cancelHours} hours before.`, 409);
+  if (Date.parse(slot) / 1000 - b.cancelHours * 3600 <= now()) throw new HttpError(`It is too close to the start to cancel. Cancelling closes ${b.cancelHours === 0 ? "at the start" : `${plural(b.cancelHours, "hour")} before`}.`, 409);
   const r = db().prepare("DELETE FROM pack_bookings WHERE wallet = ? AND block_id = ? AND slot = ? AND buyer = ?").run(owner.toLowerCase(), b.id, slot, buyer.toLowerCase());
   if (r.changes !== 1) throw new HttpError("That booking is not yours.", 404);
 }
