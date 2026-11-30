@@ -23,7 +23,7 @@ export async function POST(req: Request) {
     const hex = b.data.challenge.slice(2);
     if (!consumeChallenge(hex)) throw new HttpError("That sign-in request expired. Please try again.", 401);
     const c = credentialById(b.data.credentialId);
-    if (!c) throw new HttpError("We do not know this passkey. Make a new account, or use the device you signed up with.", 404);
+    if (!c) throw new HttpError("This passkey does not open an account here, or it was removed from one. Sign in with another key of your account, or make a new account.", 404);
     const problem = verifyAssertion(b.data, Buffer.from(hex, "hex"), c.publicKey);
     if (problem) throw new HttpError(`Sign-in was refused: ${problem}.`, 401);
     await startSession(c.wallet, c.credentialId);

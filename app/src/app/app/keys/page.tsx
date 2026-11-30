@@ -11,7 +11,7 @@ import { api, useAccount, type PageInfo } from "@/lib/account";
 import { CopyButton } from "@/components/CopyButton";
 import { publicClient } from "@/lib/chain";
 import { shortAddress } from "@/lib/format";
-import { createPasskey } from "@/lib/passkey";
+import { createPasskey, renamePasskey } from "@/lib/passkey";
 import { sendCalls } from "@/lib/send";
 import { ownerBytes } from "@/lib/userop";
 
@@ -169,6 +169,7 @@ function Keys({ account }: { account: Account }) {
         <button type="button" className="btn block" onClick={() => setAskBackup(true)} disabled={busy !== null}>Add a backup wallet address</button>
       )}
 
+      {account.page && <RenameForm account={account} />}
       {account.page && <QieNameForm account={account} disabled={busy !== null} />}
 
       <div className="stack push" style={{ gap: 6 }}>
@@ -263,6 +264,63 @@ function LeavePage({ account }: { account: Account }) {
   );
 }
 
+/** Moves the page to another free name. Links and codes with the old name stop working, and the old name is freed. */
+function RenameForm({ account }: { account: Account }) {
+  const { setPage } = useAccount();
+  const current = account.page?.handle ?? "";
+  const [name, setName] = useState("");
+  const [status, setStatus] = useState<{ ok: boolean; reason?: string } | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  useEffect(() => {
+    setStatus(null);
+    if (name.length < 3 || name === current) return;
+    const t = setTimeout(() => {
+      api<{ ok: boolean; reason?: string }>(`/api/pages?handle=${encodeURIComponent(name)}`).then(setStatus).catch(() => setStatus(null));
+    }, 350);
+    return () => clearTimeout(t);
+  }, [name, current]);
+
+  const rename = async () => {
+    setBusy(true);
+    setError(null);
+    setDone(null);
+    try {
+      const { page } = await api<{ page: PageInfo }>("/api/pages/handle", { method: "PUT", body: JSON.stringify({ handle: name }) });
+      setPage(page);
+      // the device's passkey list names this key after the page; keep it in step where the browser allows
+      if (account.kind !== "wallet") void renamePasskey(account.credentialId, page.handle);
+      setName("");
+      setDone(`Your page is now ${page.handle}. Share the new link: the old one no longer works.`);
+    } catch (e) {
+      setError((e as Error).message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!current) return null;
+  return (
+    <form className="card stack" style={{ borderRadius: 22, gap: 8 }} onSubmit={(e) => { e.preventDefault(); void rename(); }} aria-label="Change your page name">
+      <h2 className="display" style={{ fontSize: 16 }}>Change your page name</h2>
+      <p className="small muted">Now {current}. Your page, money and history stay with you. Links and QR codes with the old name stop working, and the old name becomes free for someone else.</p>
+      <div className="row">
+        <label className="field grow" style={{ minHeight: 48, boxShadow: "none" }}>
+          <span className="sr-only">New page name</span>
+          <input value={name} onChange={(e) => setName(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, "").slice(0, 24))} placeholder="newname" autoComplete="off" autoCapitalize="none" spellCheck={false} data-testid="rename-input" />
+        </label>
+        <button type="submit" className="btn small primary" disabled={busy || !status?.ok}>{busy ? "Changing…" : "Change"}</button>
+      </div>
+      {status && !status.ok && <p className="small" role="status" data-testid="rename-status">{status.reason}</p>}
+      {status?.ok && <p className="small" role="status" data-testid="rename-status">{name} is free.</p>}
+      {error && <p role="alert" className="notice bad">{error}</p>}
+      {done && <p role="status" className="notice good">{done}</p>}
+    </form>
+  );
+}
+
 /** Puts the page at a real `.qie` name the account owns. The chain decides whether it does. */
 function QieNameForm({ account, disabled }: { account: Account; disabled?: boolean }) {
   const { setPage } = useAccount();
@@ -353,6 +411,7 @@ function WalletMe({ account }: { account: Account }) {
         <span className="mono grow" style={{ overflowWrap: "anywhere" }}>{account.wallet}</span>
         <CopyButton text={account.wallet} />
       </div>
+      {account.page && <RenameForm account={account} />}
       {account.page && <QieNameForm account={account} />}
       <div className="stack push" style={{ gap: 6 }}>
         <p className="small muted center">Your money lives in your own wallet. We cannot move it, hold it or freeze it.</p>

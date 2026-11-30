@@ -157,3 +157,22 @@ export async function adoptName(wallet: Address, label: string): Promise<Page> {
   db().prepare("UPDATE pages SET handle = ?, updated_at = ? WHERE wallet = ?").run(label, now(), wallet.toLowerCase());
   return pageByWallet(wallet)!;
 }
+
+/**
+ * Moves the account's page to another free name, under the same rules as claiming one. The page, its money and its
+ * history stay with the account; links and codes that use the old name stop working, and the old name becomes free.
+ */
+export async function renamePage(wallet: Address, handle: string): Promise<Page> {
+  const current = pageByWallet(wallet);
+  if (!current) throw new HttpError("You do not have a page yet.", 404);
+  if (current.handle === handle) return current;
+  const a = await handleAvailability(handle, wallet);
+  if (!a.ok) throw new HttpError(a.reason ?? "That name cannot be used.", 409);
+  if (a.ownsName) return adoptName(wallet, handle);
+  try {
+    db().prepare("UPDATE pages SET handle = ?, updated_at = ? WHERE wallet = ?").run(handle, now(), wallet.toLowerCase());
+  } catch {
+    throw new HttpError("Someone took that name a moment ago.", 409);
+  }
+  return pageByWallet(wallet)!;
+}

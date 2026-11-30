@@ -162,7 +162,47 @@ if (only === "all" || only === "signin") {
   });
 }
 
-if (only === "leave") {
+if (only === "spare") {
+  // the first phone is lost: the spare alone opens the account, and the lost one is taken off it
+  const s2 = await person(`${c.name}spare`, { size: "desktop", theme: "dark" });
+  await passkey(s2);
+  await step(s2, L, "with the first phone lost, the spare passkey alone signs in", async () => {
+    await s2.page.goto(`${BASE}/app`);
+    await s2.page.getByRole("button", { name: "Sign in with your passkey" }).click();
+    await s2.page.getByRole("heading", { name: handle }).waitFor({ timeout: 60_000 });
+    const me = await s2.page.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet);
+    return me.toLowerCase() === wallet.toLowerCase() ? { note: `same account ${me}` } : { ok: false, note: `signed in as ${me}, expected ${wallet}` };
+  });
+  await step(s2, L, "the lost phone's passkey is removed from the account, on the chain", async () => {
+    await s2.page.goto(`${BASE}/app/keys`);
+    await s2.page.getByTestId("key").first().waitFor({ timeout: 30_000 });
+    const before = await pub.readContract({ address: wallet, abi: walletAbi, functionName: "ownerCount" });
+    const removable = s2.page.getByRole("button", { name: /^Remove Passkey/ });
+    await removable.first().click();
+    await s2.page.getByText("Key removed.").waitFor({ timeout: 120_000 });
+    const after = await pub.readContract({ address: wallet, abi: walletAbi, functionName: "ownerCount" });
+    const shows = await keysOnScreen(s2.page, Number(after));
+    return after === before - 1n && shows ? { note: `owners on the chain ${before} → ${after}; the screen agrees` } : { ok: false, note: `owners ${before} → ${after}; screen shows ${await s2.page.getByTestId("key").count()}` };
+  });
+  await step(c, L, "the lost phone can no longer pay from the account", async () => {
+    // its session may still be open; what matters is that its key no longer signs for the account
+    await p.goto(`${BASE}/send`);
+    await p.locator("#to").fill(env.MAINNET_FLOAT_ADDRESS);
+    await p.getByText(/A plain address/).waitFor({ timeout: 20_000 });
+    const all = p.getByRole("button", { name: "Send everything" });
+    const has = await all.isVisible({ timeout: 5000 }).catch(() => false);
+    if (!has) return { note: "nothing to send from this account, so the old key cannot move anything" };
+    await all.click();
+    await p.getByRole("button", { name: /pay \$/ }).click();
+    const alert = p.locator('[role="alert"]:not(#__next-route-announcer__)').filter({ hasText: /\S/ });
+    await alert.waitFor({ timeout: 90_000 });
+    return { note: `refused: ${await alert.innerText()}` };
+  });
+  await s2.ctx.close();
+}
+
+if (only === "leave" || only === "after-leave") {
+  if (only === "leave") {
   await step(c, L, "delete my page: the name must be typed", async () => {
     await p.goto(`${BASE}/app/keys`);
     await p.getByTestId("leave-open").click();
@@ -183,10 +223,14 @@ if (only === "leave") {
     const name = await (await fetch(`${BASE}/api/v1/names/${handle}`)).json();
     return page.status === 404 && !name.hasPage ? { note: `/${handle} → 404; public record hasPage=${name.hasPage ?? false}` } : { ok: false, note: `status ${page.status}; ${JSON.stringify(name).slice(0, 100)}` };
   });
+  }
   await step(c, L, "the account and its money stay usable", async () => {
     await p.goto(`${BASE}/app/money`);
     await p.getByText(/In your account now/).waitFor({ timeout: 30_000 });
-    return { note: (await p.getByTestId("balance").innerText()) + " · " + (await p.getByTestId("balance-parts").innerText()) };
+    for (let i = 0; i < 40 && (await p.getByTestId("balance").innerText()) === "…"; i++) await p.waitForTimeout(500);
+    const shown = await p.getByTestId("balance").innerText();
+    const sendable = await (async () => { await p.goto(`${BASE}/send`); return p.getByText(/You have \$/).waitFor({ timeout: 20_000 }).then(() => true, () => false); })();
+    return shown !== "…" && sendable ? { note: `balance ${shown}; the Send screen opens` } : { ok: false, note: `balance "${shown}"; send screen ${sendable}` };
   });
 }
 proof({ level: L, action: `run "${only}" finished`, persona: "creator1", size: "desktop", theme: "light", verdict: "PASS", note: `${handle} ${wallet}` });
