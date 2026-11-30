@@ -8,10 +8,10 @@ import { Tapname, verifyWebhook } from "./tapname.mjs";
 const tap = new Tapname("https://YOUR-TAPNAME-HOST");
 
 // 1. send the customer to pay
-const url = tap.checkoutUrl({ name: "mochi", cents: 1200, order: "A-1001", back: "https://shop.example/thanks" });
+const url = tap.checkoutUrl({ name: "momo", cents: 1200, order: "A-1001", back: "https://shop.example/thanks" });
 
 // 2. on your server, before handing anything over
-if (await tap.isPaid({ payee: "mochi", order: "A-1001", cents: 1200 })) ship();
+if (await tap.isPaid({ payee: "momo", order: "A-1001", cents: 1200 })) ship();
 
 // 3. in your webhook handler, with the raw request body
 const event = await verifyWebhook({ body, header: req.headers["tapname-signature"], secret: process.env.TAPNAME_WEBHOOK_SECRET });

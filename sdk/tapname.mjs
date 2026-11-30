@@ -4,9 +4,9 @@
  *
  *   import { Tapname } from "./tapname.mjs";
  *   const tap = new Tapname("https://your-tapname-host");
- *   const url = tap.checkoutUrl({ name: "mochi", cents: 1200, order: "A-1001", back: "https://shop.example/thanks" });
+ *   const url = tap.checkoutUrl({ name: "momo", cents: 1200, order: "A-1001", back: "https://shop.example/thanks" });
  *   // ...send the customer to url; when they come back:
- *   const { paid, paidUsdCents } = await tap.payment({ payee: "mochi", order: "A-1001" });
+ *   const { paid, paidUsdCents } = await tap.payment({ payee: "momo", order: "A-1001" });
  */
 
 const ORDER = /^[A-Za-z0-9_-]{1,64}$/;

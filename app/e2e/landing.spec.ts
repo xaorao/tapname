@@ -40,7 +40,7 @@ test("landing: live numbers match the chain, both name boxes work, and the proof
   await expect(results).toHaveCount(3);
   await expect(results.nth(0)).toHaveText("refused: PayeeChanged");
   await expect(results.nth(1)).toHaveText("refused: OnlyRouter");
-  await expect(results.nth(2)).toHaveText("refused");
+  await expect(results.nth(2)).toHaveText("refused: no such function");
   await expect(page.getByText("NOT refused")).toHaveCount(0);
   await shot("281-proof-attempts");
 

@@ -34,6 +34,17 @@ export default async function PayPage({ params, searchParams }: Props) {
       redirect(`/${profile.slug}/club/${club.id}`);
     }
   }
+  // Blocks whose money is held, or paid in its own way, have their own screen. A pay link naming one goes there,
+  // rather than quietly becoming a tip.
+  const own = blocks.find((b) => b.id === q.block);
+  const home: Partial<Record<string, string>> = {
+    campaign: `/${profile.slug}/fund/${own?.id}/pledge${q.amount ? `?amount=${encodeURIComponent(q.amount)}` : ""}`,
+    booking: `/${profile.slug}/book/${own?.id}`,
+    ask: `/${profile.slug}/ask/${own?.id}`,
+    commission: `/${profile.slug}/hire/${own?.id}`,
+    course: `/${profile.slug}/course/${own?.id}/buy`,
+  };
+  if (own && home[own.type]) redirect(home[own.type]!);
   const ev = blocks.find((b) => b.id === q.block && b.type === "event");
   if (ev?.type === "event") {
     // A free event has nothing to pay; a full or finished one sells no more tickets.

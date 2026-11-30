@@ -23,7 +23,7 @@ export default function Limits() {
         <p>A payment goes to the other person in the same step and cannot be pulled back by us or by you. Only the person you paid can send it back.</p>
       </DocCard>
       <DocCard title="The code has not been audited by an outside firm">
-        <p>The payment contracts are small, have no owner, and are tested against a copy of the real chain with hostile cases. Before they went live they were read twice by independent reviewers, who found a flaw that was then fixed. They have not had a paid audit by an outside firm. Keep amounts small until one is done.</p>
+        <p>The payment contracts are small, have no owner, and are tested against a copy of the real chain with hostile cases. Before they went live they were read twice by independent reviewers, who found flaws that were then fixed. They have not had a paid audit by an outside firm. Keep amounts small until one is done.</p>
       </DocCard>
       <DocCard title="Our servers can go down; your money cannot go with them">
         <p>Pages, notes and lists live on our servers. Money and receipts live on the chain. If we vanish, your balance and every receipt are still there and still yours. Your page would not be.</p>
@@ -41,7 +41,7 @@ export default function Limits() {
         <p>Seat limits, buyer limits, event capacity and licence keys are counted by our server when someone pays. Two people paying in the same instant for the last place can both get it. The money itself is never affected.</p>
       </DocCard>
       <DocCard title="Nothing renews by itself">
-        <p>There are no automatic monthly charges. A membership runs for the months paid for and then ends unless the member pays again. We send no reminders yet: there are no emails or notifications.</p>
+        <p>There are no automatic monthly charges. A membership runs for the months paid for and then ends unless the member pays again. We send no reminders yet: there are no emails or push messages. Payments to you show in the app as they arrive.</p>
       </DocCard>
       <DocCard title="Words and files you upload are stored as they are">
         <p>Notes, posts, lessons, board messages, files and parcel addresses are kept on our servers in readable form and shown only to the people allowed to see them. They are not encrypted so that only you can read them.</p>
@@ -51,6 +51,12 @@ export default function Limits() {
       </DocCard>
       <DocCard title="A verified person mark is QIE's word, not ours">
         <p>It means QIE Pass told us, within the last hour, that a checked person holds that account. QIE did the checking. We never see their documents and do not know who they are. If the QIE Pass service cannot be reached, the mark is simply not shown; a missing mark does not mean someone failed a check. This mark is switched on only once we hold QIE Pass partner keys.</p>
+      </DocCard>
+      <DocCard title="Being paid in dollars">
+        <p>A page can ask to be paid in dollars (QUSDC). A payer who has QIE has it changed into the exact dollars on QIE&apos;s own exchange inside the same payment, up to $20; above that, the payment is in QIE. Your dollars show in Money, and Send can pay or send them, including every last one.</p>
+      </DocCard>
+      <DocCard title="Leaving">
+        <p>You can delete your page from the Me tab. Its blocks, files, codes, orders received and notes are removed, and the name becomes free. Your account on the chain, every coin in it and your keys stay yours, so you can still sign in and send everything out. While a booking, question or campaign still holds money for your page, it waits until that has settled.</p>
       </DocCard>
       <DocCard title="Paying with a wallet is a little different">
         <p>Someone who signs in with QIE Wallet pays from their own wallet and pays their own network fee, a tiny fraction of a cent. Their wallet asks once for each payment, so a purchase made of several parts can stop part-way; the parts already paid stay paid and are shown.</p>

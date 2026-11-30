@@ -108,7 +108,7 @@ export function SendMany({ account }: { account: Account }) {
       <ScreenHeader back="/send" jp="まとめて" title="Pay several people" />
       <label className="stack" style={{ gap: 4 }}>
         <span className="label">One person per line: a name, then dollars</span>
-        <textarea className="textarea mono" rows={5} value={text} disabled={!!busy} placeholder={"mochi 5\nanish.qie 12.50"} autoCapitalize="none" spellCheck={false} onChange={(e) => { setText(e.target.value); setRows(null); setDone(false); }} />
+        <textarea className="textarea mono" rows={5} value={text} disabled={!!busy} placeholder={"momo 5\nanish.qie 12.50"} autoCapitalize="none" spellCheck={false} onChange={(e) => { setText(e.target.value); setRows(null); setDone(false); }} />
       </label>
       {!rows && <button type="button" className="btn primary block" disabled={!!busy || text.trim().length === 0} onClick={check}>{busy ?? "Check the list"}</button>}
       {error && <p role="alert" className="notice bad">{error}</p>}
