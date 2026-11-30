@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { dealFile } from "@/server/deals";
 import { HttpError } from "@/server/http";
 import { getSession } from "@/server/session";
+import { attachment } from "@/lib/disposition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -17,7 +18,7 @@ export async function GET(req: Request) {
     return new NextResponse(new Uint8Array(f.bytes), {
       headers: {
         "Content-Type": "application/octet-stream",
-        "Content-Disposition": `attachment; filename="${f.name.replace(/"/g, "")}"`,
+        "Content-Disposition": attachment(f.name),
         "Cache-Control": "private, no-store",
         "X-Content-Type-Options": "nosniff",
       },

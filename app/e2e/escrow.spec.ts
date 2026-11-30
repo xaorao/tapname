@@ -110,8 +110,8 @@ test("a booking and a paid question, settled through escrow", async ({ page, con
   await page.goto("/app/deals");
   await expect(page.getByText("How do you draw sleepy eyes?")).toBeVisible({ timeout: 20_000 });
   await page.getByLabel("Your answer").fill("ANSWER-TEXT two soft curves, like a smile turned over");
-  await page.locator("input[type=file]").setInputFiles({ name: "eyes.txt", mimeType: "text/plain", buffer: Buffer.from("FILE-BYTES sleepy eyes guide") });
-  await expect(page.getByText("Attached: eyes.txt (replace)")).toBeVisible({ timeout: 30_000 });
+  await page.locator("input[type=file]").setInputFiles({ name: "ねむい目 🐱.txt", mimeType: "text/plain", buffer: Buffer.from("FILE-BYTES sleepy eyes guide") });
+  await expect(page.getByText("Attached: ねむい目 🐱.txt (replace)")).toBeVisible({ timeout: 30_000 });
   await page.getByRole("button", { name: "Send answer" }).click();
   await expect(page.getByText("Sent. You are paid when they open it.")).toBeVisible();
   const creatorBeforeAnswer = await pub.getBalance({ address: creator });
@@ -121,7 +121,7 @@ test("a booking and a paid question, settled through escrow", async ({ page, con
   await expect(buyer.getByText("ANSWER-TEXT")).toHaveCount(0);
   const leak = await buyer.evaluate(async () => JSON.stringify(await (await fetch("/api/deals")).json()));
   expect(leak).not.toContain("ANSWER-TEXT");
-  expect(leak).not.toContain("eyes.txt"); // not even the file's name before paying
+  expect(leak).not.toContain("ねむい目 🐱.txt"); // not even the file's name before paying
   const dealId = JSON.parse(leak).buying[0].id as number;
   expect(await buyer.evaluate(async (d) => (await fetch(`/api/deals/file?deal=${d}`)).status, dealId)).toBe(403);
   await buyer.screenshot({ path: `e2e/shots/${info.project.name}/96-answer-ready.png`, fullPage: true });
@@ -132,10 +132,11 @@ test("a booking and a paid question, settled through escrow", async ({ page, con
   expect((await pub.getBalance({ address: creator })) > creatorBeforeAnswer).toBe(true);
   expect(await pub.getBalance({ address: escrow })).toBe(before);
   await expect(buyer.getByRole("link", { name: /Receipt No\./ })).toBeVisible();
-  const [download] = await Promise.all([buyer.waitForEvent("download"), buyer.getByRole("link", { name: "Download eyes.txt" }).click()]);
+  const [download] = await Promise.all([buyer.waitForEvent("download"), buyer.getByRole("link", { name: "Download ねむい目 🐱.txt" }).click()]);
   const chunks: Buffer[] = [];
   for await (const c of await download.createReadStream()) chunks.push(c as Buffer);
   expect(Buffer.concat(chunks).toString()).toBe("FILE-BYTES sleepy eyes guide");
+  expect(download.suggestedFilename()).toBe("ねむい目 🐱.txt"); // saved under its own name, whatever the script
   await buyer.screenshot({ path: `e2e/shots/${info.project.name}/97-answer-read.png`, fullPage: true });
 
   // a second question, which the creator declines: the buyer is refunded in full

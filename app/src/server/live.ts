@@ -5,6 +5,7 @@ import { publicClient } from "@/lib/chain";
 import { ADDR, CHAIN, LIVE, NETWORK } from "@/lib/config";
 import { receiptRow, syncReceipts } from "./indexer";
 import { labelFor } from "./labels";
+import { db } from "./db";
 
 export type LiveFacts = {
   /** Where these numbers come from, in words a visitor understands. */
@@ -27,7 +28,11 @@ export async function liveFacts(): Promise<LiveFacts | null> {
       publicClient.getBalance({ address: ADDR.checkout }),
     ]);
     await syncReceipts().catch(() => undefined);
-    const last = count > 0n ? receiptRow(Number(count)) : null;
+    // the newest payment to someone who is happy to be seen: a page left out of Discover is left out here too
+    const shown = db()
+      .prepare("SELECT r.id FROM receipts r LEFT JOIN pages p ON p.wallet = r.payee WHERE p.wallet IS NULL OR p.listed = 1 ORDER BY r.id DESC LIMIT 1")
+      .get() as { id: number } | undefined;
+    const last = shown ? receiptRow(shown.id) : null;
     return {
       where: LIVE ? "QIE mainnet" : NETWORK === "testnet" ? "QIE testnet" : "a test copy of QIE mainnet",
       real: LIVE,

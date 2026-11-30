@@ -2,6 +2,7 @@ import { z } from "zod";
 import { addExpense, createGroup, groupCsv, groupView, groupsOf, joinGroup, leaveGroup, removeExpense, startSettle } from "@/server/groups";
 import { handle, HttpError } from "@/server/http";
 import { getSession, requireSession } from "@/server/session";
+import { attachment } from "@/lib/disposition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -18,8 +19,7 @@ export async function GET(req: Request) {
     if (!ID.test(id)) return new Response("No such group.", { status: 404 });
     try {
       const f = await groupCsv(s.wallet, id);
-      const name = f.name.replace(/[^a-zA-Z0-9 _-]/g, "").trim() || "group";
-      return new Response(f.csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": `attachment; filename="${name}.csv"`, "Cache-Control": "private, no-store" } });
+      return new Response(f.csv, { headers: { "Content-Type": "text/csv; charset=utf-8", "Content-Disposition": attachment(`${f.name.trim() || "group"}.csv`), "Cache-Control": "private, no-store" } });
     } catch {
       return new Response("No such group.", { status: 404 });
     }

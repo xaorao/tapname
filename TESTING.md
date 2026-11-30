@@ -2,6 +2,44 @@
 
 Commands, results and limits, newest first. Reproducible from this repository.
 
+## Human QA on QIE mainnet
+
+Every feature used the way a person would, on the live site, in real browsers, each person in their own browser
+profile, with passkeys and the real QIE Wallet extension. Every payment was checked on both sides against the chain:
+the payer down, the receiver up, our 1% fee, and the checkout or the holding contract's balance.
+
+| Level | What was done live | Result |
+| --- | --- | --- |
+| P0 What a judge does first | The judge's path ten times in a row, every command in `JUDGE.md`, the proof page | Pass |
+| P1 Money is right | $0.50 in QIE, in QUSDC and with a swap; payer down = owner up + 1%, checkout holds 0 | Pass |
+| P2 Accounts | Names (free, taken, misleading, owned `.qie`), keys on the chain, a lost phone, rename, delete | Pass |
+| P3 The page | All block kinds, the four looks, the public page as a visitor | Pass |
+| P4 Tips and selling | Tips, goals, wall, discount floor, files, parcels, licence keys, gifts, reviews, stamps | Pass |
+| P5 Money that waits | Campaign missed and refunded by itself; booking held, cancelled, paid by itself after the session; question answered and declined; package; two-step commission with one step refunded | Pass |
+| P6 Clubs, posts, courses, boards, events | Free and paid tickets at the door, a full event, a supporters' board, a trial and a paid seat, members' posts, a course | Pass |
+| P7 Money between people | Send by address and by name, requests paid, declined and cancelled, money links, a group settled, a payout list, pay over time | Pass |
+| P8 QIE Wallet, the real extension | Connect, sign in, pay, reject, wrong network, a page at the wallet's own `.qie` name, being paid | Pass |
+| P9 Developers | Every example on /developers, a signed webhook to a server of our own, a checkout with an order, the kit, the website button on a strict site | Pass |
+| P10 Coming back | Statistics, audience, share, wall, badges, follow and feed, ledger, recap, Discover | Pass |
+| P11 Things going wrong | Not enough money, a declined wallet, a full seat, a live payment after the sponsor change; the rest on the local copy below | Pass |
+| P12 Edges and polish | Time zones, the longest names in Japanese, Arabic and Hindi at 320px, file names in any script, every screen in four looks | Pass |
+
+Found and fixed during the run, each with a test that fails without the fix where it could be reproduced locally:
+double booking of one time and the last seat, ticket or copy sold twice; money sent by address showing nowhere (now
+the Activity list, traced from the chain, which adds up to each account's balance); share previews pointing at the
+build machine; connection addresses stored in plain text; a full seat shown as open while loading; a money link giving
+its receiver slightly less than sent; a wallet payment's receipt naming the wrong payer of the network fee; a page
+counting only checkout payments; an empty fee wallet or sponsor deposit answered without saying no money moved; a
+`.qie` name changing owner mid-payment shown as a vague failure; downloads failing for file names in other scripts;
+and wording across many screens.
+
+New journeys on the local copy for what cannot be broken on purpose on mainnet: twenty payments at once, the relayer's
+fee wallet empty, the sponsor's deposit empty, a name changing owner mid-payment, two people booking the same time,
+two people taking the last seat, a booking read in another time zone, the longest text at 320px.
+
+Not covered: a real phone's Face ID (the passkey is a browser's virtual device), our server or tunnel going down
+during a payment, browsers other than Chromium for the paying journeys.
+
 ## Full QA run and hostile suite
 
 ```sh

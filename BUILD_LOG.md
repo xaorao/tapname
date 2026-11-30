@@ -4,6 +4,28 @@ The running record of what was done, with evidence. Newest entry first. Each ent
 
 ---
 
+## Human QA of every feature on mainnet
+
+Every level of the human QA plan (P0 to P12) run on the live site the way people use it: each person in their own
+browser, passkeys and the real QIE Wallet extension, every wallet window read before approving, both sides of every
+payment checked on the chain. Record and evidence: `TESTING.md` (Human QA on QIE mainnet). Plan: written before the run.
+
+- **Found and fixed, then rechecked live:**
+  - Double booking of one time, and the last club seat, event place or limited product sold twice. The gas sponsor
+    now holds the last place for the first person who starts paying (`app/src/server/slotholds.ts`).
+  - Money sent by address showed nowhere in the app. Built Activity (`docs/decisions/07-activity.md`): every
+    transaction the product touches is traced with the node's call tracer; each person's rows add up to their balance.
+  - Share previews pointed at the build machine; connection addresses were kept in plain text; a full seat looked open
+    while loading; a money link gave its receiver slightly less; wallet receipts named the wrong payer of the network
+    fee; the page header counted only checkout payments; an empty relayer or sponsor deposit gave no plain answer; a
+    `.qie` name changing owner mid-payment gave a vague failure; downloads failed for file names in other scripts; a
+    pay link to a held-money block quietly took a tip; an unstarted campaign showed publicly; a request could not be
+    declined; pay over time needed $1; the home page named people who had left Discover; and wording on many screens.
+- **New journeys:** activity, twenty payments at once, an empty relayer and sponsor deposit, a name changing owner,
+  two people booking one time or taking the last seat, time zones, the longest text at 320px, share previews.
+- **Gas really spent by the whole run:** under 0.2 QIE (relayer and sponsor deposit); the rest of the working money
+  moved between our own accounts and was returned.
+
 ## Paying in dollars, and one account per person
 
 Both asked for by Prateek. Plans in `docs/decisions/04-qusdc-in-the-app.md` and `05-one-account-per-person.md`, written first.

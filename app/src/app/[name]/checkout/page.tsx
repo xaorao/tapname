@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import { PayForm } from "@/components/PayForm";
@@ -19,7 +20,24 @@ export default async function CheckoutPage({ params, searchParams }: Props) {
   const [{ name }, q] = await Promise.all([params, searchParams]);
   const cents = Number(q.amount);
   const order = q.order ?? "";
-  if (!Number.isInteger(cents) || cents < 50 || cents > 50_000 || !/^[A-Za-z0-9_-]{1,64}$/.test(order)) notFound();
+  // A link built wrong says what is wrong with it, for the customer and for the developer who made it.
+  const problem = !Number.isInteger(cents) || cents < 50 || cents > 50_000
+    ? "The amount in this payment link is not one we can take: it must be from 50 to 50000 US cents."
+    : !/^[A-Za-z0-9_-]{1,64}$/.test(order)
+      ? "The order in this payment link is not valid: it must be 1 to 64 letters, digits, - or _."
+      : null;
+  if (problem) {
+    return (
+      <main className="shell">
+        <div className="screen" style={{ alignItems: "center", justifyContent: "center", textAlign: "center" }}>
+          <h1 className="display" style={{ fontSize: 24 }}>This payment link cannot be used</h1>
+          <p style={{ fontWeight: 700 }} role="alert">{problem}</p>
+          <p className="small muted">Nothing was paid. Go back to the shop that sent you here, or ask it for a working link.</p>
+          <Link href="/developers" className="btn ghost">How payment links are made</Link>
+        </div>
+      </main>
+    );
+  }
   const r = await lookup(name);
   if ("redirect" in r) redirect(`${r.redirect}/checkout?${new URLSearchParams(q as Record<string, string>).toString()}`);
   if ("notFound" in r) notFound();

@@ -92,7 +92,7 @@ Free and paid tickets checked at the door; all-or-nothing funding with rewards.
 
 ### 7. Money between people
 
-Pay or request by name, money links for people not here yet, shared costs, batch payouts, pay over time.
+Pay or request by name, money links for people not here yet, shared costs, batch payouts, pay over time, and one Activity list of every coin in and out, read from the chain.
 
 **Why you can trust it:** A money link's key lives only in the link; we never hold the money.
 
@@ -128,7 +128,7 @@ The [proof page](https://tapname.vercel.app/proof) tries three attacks on the li
 | Passkey accounts that pay with gas covered for the user | Live on mainnet |
 | Paying any real `.qie` name, with the owner checked inside the payment | Live; attacked on every load of the [proof page](https://tapname.vercel.app/proof) |
 | Paying in QUSDC, or in QIE swapped to QUSDC through QIEDEX | Live on mainnet, and offered in the app |
-| Pages, tips, selling, clubs, bookings, events, campaigns, streams, groups | Built, and tested end to end on a copy of mainnet and on QIE testnet |
+| Pages, tips, selling, clubs, bookings, events, campaigns, streams, groups | Live on mainnet: each one used end to end by real accounts, both sides of every payment checked on the chain |
 | QIE Wallet sign-in | Working with the real QIE Wallet extension |
 | Trial money for newcomers | Live: a first payment needs no wallet and no coins |
 | Always-on hosting, public source, film and slides | Live |

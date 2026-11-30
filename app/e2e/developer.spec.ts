@@ -122,9 +122,12 @@ test("hosted checkout, the public API and signed webhooks, used as the guide say
   await expect(customer.getByTestId("return")).toHaveCount(0);
   await customer.goto(`/r/${receiptId}?new=1&order=${order}&back=${encodeURIComponent("http://evil.example/")}`);
   await expect(customer.getByTestId("return")).toHaveCount(0);
-  // nonsense checkout links lead nowhere
-  for (const bad of [`/${handle}/checkout?amount=1200`, `/${handle}/checkout?amount=49&order=x`, `/${handle}/checkout?amount=1200&order=a%20b`]) {
-    expect((await customer.goto(bad))!.status()).toBe(404);
+  // a checkout link built wrong says what is wrong with it, and offers nothing to pay
+  for (const [bad, why] of [[`/${handle}/checkout?amount=1200`, "The order in this payment link is not valid"], [`/${handle}/checkout?amount=49&order=x`, "The amount in this payment link"], [`/${handle}/checkout?amount=1200&order=a%20b`, "The order in this payment link is not valid"]] as const) {
+    await customer.goto(bad);
+    await expect(customer.getByRole("heading", { name: "This payment link cannot be used" })).toBeVisible();
+    await expect(customer.locator("p[role=alert]")).toContainText(why);
+    await expect(customer.getByRole("button", { name: /Smile to pay/ })).toHaveCount(0);
   }
   // webhook settings belong to the signed-in owner only
   expect(await customer.evaluate(async () => (await fetch("/api/developer")).status)).toBe(200);

@@ -3,6 +3,7 @@ import { getAddress, isAddress } from "viem";
 import { pageByWallet } from "@/server/pages";
 import { accessTo, deliverableOf, fileById, readStoredFile } from "@/server/products";
 import { getSession } from "@/server/session";
+import { attachment } from "@/lib/disposition";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   return new NextResponse(new Uint8Array(bytes), {
     headers: {
       "Content-Type": "application/octet-stream",
-      "Content-Disposition": `attachment; filename="${file.name.replace(/"/g, "")}"`,
+      "Content-Disposition": attachment(file.name),
       "Content-Length": String(bytes.byteLength),
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",

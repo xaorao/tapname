@@ -39,7 +39,8 @@ export async function saveFile(wallet: Address, name: string, mime: string, byte
   if (used.n + bytes.byteLength > QUOTA) throw new HttpError("You have used your 500 MB of file space. Remove a product to free some.", 413);
   const id = randomBytes(16).toString("hex");
   await writeFile(join(dir(), id), bytes);
-  const clean = name.replace(/[^\w.\- ()]/g, "_").slice(0, 120) || "file";
+  // keep the name as the person wrote it, in any script, without what could act as a path or a control character
+  const clean = Array.from(name.normalize("NFC").replace(/[\u0000-\u001f\u007f<>:"/\\|?*]/g, "_").replace(/^[.\s]+/, "").trim()).slice(0, 120).join("") || "file";
   db().prepare("INSERT INTO files (id, wallet, name, mime, size, created_at) VALUES (?, ?, ?, ?, ?, ?)").run(id, wallet.toLowerCase(), clean, mime.slice(0, 100) || "application/octet-stream", bytes.byteLength, now());
   return { id, wallet: wallet.toLowerCase(), name: clean, mime, size: bytes.byteLength };
 }
