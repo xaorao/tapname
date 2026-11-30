@@ -65,7 +65,11 @@ export function PackPanel({ owner, slug, block }: { owner: Address; slug: string
           {r.mine.map((s) => (
             <div key={s} className="row between" data-testid="pack-mine">
               <span className="small strong">Booked: <LocalTime iso={s} /></span>
-              <button type="button" className="btn small" disabled={busy} onClick={() => act("cancel", s)}>Give it back</button>
+              {Date.parse(s) / 1000 - block.cancelHours * 3600 > Date.now() / 1000 ? (
+                <button type="button" className="btn small" disabled={busy} onClick={() => act("cancel", s)}>Give it back</button>
+              ) : (
+                <span className="small muted" data-testid="pack-kept">Too close to the start to give back</span>
+              )}
             </div>
           ))}
           {c.left > 0 && r.free.length > 0 && (

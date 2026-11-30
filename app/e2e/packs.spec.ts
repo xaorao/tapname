@@ -89,6 +89,23 @@ test("session packages: buy two sessions, book them, give one back, and the time
   await expect(buyer.getByTestId("pack-mine")).toHaveCount(1);
   await stranger.goto(book);
   await expect(stranger.getByTestId("slot")).toHaveCount(2);
+  // a session used for a time already inside the cancel window is kept, and the screen says so rather than offering a
+  // button that would be refused
+  const soon = new Date(Date.now() + 3 * 3600_000);
+  soon.setMinutes(0, 0, 0);
+  await page.goto("/app");
+  await page.getByRole("button", { name: /^Drawing lesson/ }).first().click();
+  await page.getByLabel("A time you offer").fill(new Date(soon.getTime() - soon.getTimezoneOffset() * 60_000).toISOString().slice(0, 16));
+  await page.getByRole("button", { name: "Add time" }).click();
+  await expect
+    .poll(async () => page.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.page.blocks.find((b: { type: string }) => b.type === "booking").slots.length as number))
+    .toBe(4);
+  await buyer.goto(book);
+  await expect(buyer.getByTestId("pack-slot")).toHaveCount(3); // the new time, soonest, comes first
+  await buyer.getByTestId("pack-slot").first().click();
+  await expect(buyer.getByTestId("pack-left")).toHaveText("0 of 2 sessions left");
+  await expect(buyer.getByTestId("pack-kept")).toHaveCount(1);
+  await expect(buyer.getByRole("button", { name: "Give it back" })).toHaveCount(1);
   // nobody can give back a time that is not theirs
   await stranger.goto(`/start?name=${uniqueHandle("other")}`);
   await addPasskeyDevice(sc, stranger);
