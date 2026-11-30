@@ -245,3 +245,32 @@ if (stage === "collect") {
   });
   await c.ctx.close();
 }
+
+if (stage === "decline") {
+  const f = await person(FAN, { size: "desktop", theme: "dark" });
+  await passkey(f);
+  let held;
+  await step(f, L, "the fan asks something the creator will not answer, and pays", async () => {
+    await f.page.goto(`${BASE}/${handle}/ask/${st.ask}`);
+    const e0 = await escrowHeld();
+    await f.page.getByLabel("Your question").fill("QA-DECLINE Will you do my homework?");
+    await f.page.getByRole("button", { name: /Smile to pay \$0\.50/ }).click();
+    await f.page.waitForURL(/\/app\/deals/, { timeout: 120_000 });
+    await f.page.getByText(/Waiting for an answer/).first().waitFor({ timeout: 60_000 });
+    held = (await escrowHeld()) - e0;
+    return held > 0n ? { note: `escrow +${qie(held)} QIE` } : { ok: false, note: "not held" };
+  });
+  const w = await f.page.evaluate(async () => (await (await fetch("/api/account/me")).json()).account.wallet);
+  await f.ctx.close();
+  const c = await creatorPage();
+  await step(c, L, "the creator declines; the whole amount goes back to the fan", async () => {
+    const f0 = await bal(w);
+    await c.page.goto(`${BASE}/app/deals`);
+    const deal = c.page.getByTestId("deal").filter({ hasText: "QA-DECLINE" });
+    await deal.getByRole("button", { name: "Decline and refund" }).click();
+    await deal.getByText(/refunded/i).waitFor({ timeout: 120_000 });
+    const back = (await bal(w)) - f0;
+    return back === held ? { note: `fan +${qie(back)} QIE, exactly what was held` } : { ok: false, note: `fan +${back}, held ${held}` };
+  });
+  await c.ctx.close();
+}

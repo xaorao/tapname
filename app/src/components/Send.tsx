@@ -171,6 +171,8 @@ export function Send({ account }: { account: Account }) {
   const units = useDollars ? (sendingAll ? dollarsHeld! : BigInt(cents) * 10_000n) : 0n;
   const wei = useDollars ? 0n : sendingAll ? balance! : price && cents > 0 ? centsToWei(cents, price) : 0n;
   const shown = sendingAll ? (useDollars ? dollarText(units) : price ? formatUsd(cents) : "$0") : `$${amount || "0"}`;
+  // on a button the amount is money, not keystrokes: "$0.50", not "$0.5"; whole dollars stay short
+  const onButton = sendingAll ? shown : formatUsd(cents).replace(/\.00$/, "");
   const busy = stage !== "idle";
   const isPay = mode === "pay";
   const viaCheckout = target.state === "name";
@@ -298,7 +300,7 @@ export function Send({ account }: { account: Account }) {
         {isPay ? (
           <button type="button" className="btn primary big block" disabled={!canPay} onClick={pay}>
             {busy ? <span className="spinner" /> : <Icon name="face" size={24} stroke={2.400} />}
-            {stage === "approve" ? (words.wallet ? words.waiting : "Waiting for your face…") : stage === "sending" ? "Sending…" : `${words.act} pay ${shown}`}
+            {stage === "approve" ? (words.wallet ? words.waiting : "Waiting for your face…") : stage === "sending" ? "Sending…" : `${words.act} pay ${onButton}`}
           </button>
         ) : mode === "link" ? (
           <>
@@ -319,7 +321,7 @@ export function Send({ account }: { account: Account }) {
             ))}
             <button type="button" className="btn butter big block" disabled={busy || cents < 1 || !price || tooMuch} onClick={makeLink}>
               {busy ? <span className="spinner" /> : <Icon name="link" size={22} />}
-              {stage === "approve" ? "Waiting for your face…" : stage === "sending" ? "Making the link…" : `Make a ${shown} link`}
+              {stage === "approve" ? "Waiting for your face…" : stage === "sending" ? "Making the link…" : `Make a ${onButton} link`}
             </button>
           </>
         ) : (
@@ -344,7 +346,7 @@ export function Send({ account }: { account: Account }) {
               );
             })}
             <button type="button" className="btn mint big block" disabled={asking || cents < 50 || cents > 50_000} onClick={ask}>
-              {asking ? "Making the request…" : cents >= 50 ? `Ask for ${shown}` : "Type $0.50 or more"}
+              {asking ? "Making the request…" : cents >= 50 ? `Ask for ${onButton}` : "Type $0.50 or more"}
             </button>
           </>
         )}
