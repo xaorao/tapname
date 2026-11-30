@@ -166,6 +166,14 @@ Every row ends in a state:
 | D4 | Private messages on a public chain. | Messages are kept off-chain; only the payment is public. | DESIGNED |
 | D5 | Our database leaks. | It holds no keys and no money. Emails and messages are the exposure. | OPEN. It holds no keys and no money. It does hold notes, delivery addresses for posted goods, and what sellers hand to buyers, all in plain text. |
 
+## 8a. Limits per connection (found in the QA run on the live site)
+
+| # | Threat | Defence | State |
+| --- | --- | --- | --- |
+| L1 | A visitor writes their own X-Forwarded-For and is counted as a new connection, so the one-trial-grant-a-day limit and the relayer's per-connection limits can be dodged. Seen working on the live site. | The front door (Vercel middleware) sends Vercel's own reading of the visitor's address with a secret only the app knows; the app believes nothing else. | TESTED on the live site with faked headers: refused |
+| L2 | A visitor goes round the front door straight to the tunnel. | The tunnel address is no longer in the repository; a request without the secret is one shared visitor and gets no trial money. | TESTED on the live site |
+| L3 | One person with many real connections (phones, a VPN) takes several grants. | The fund is small and capped at 25 grants in all; each grant is $1.10. | ACCEPTED |
+
 ## 9. Us
 
 | # | Threat | Defence | State |
