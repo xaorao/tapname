@@ -93,6 +93,12 @@ test("gifts: a bought product and a bought course are given once and open only f
   // it opens for the friend, and no longer for the giver, on the page or through the API
   await friend.p.goto(product);
   await expect(friend.p.getByTestId("secret")).toHaveText("FONT-SECRET the font file");
+  // it says it was a gift, and the friend, who did not pay, cannot post a review as a buyer
+  await expect(friend.p.getByTestId("unlocked")).toContainText("This was given to you. It is yours.");
+  await expect(friend.p.getByRole("button", { name: "Post my review" })).toHaveCount(0);
+  const reviewAs = (p: typeof friend.p) =>
+    p.evaluate(async ([o, b]) => (await fetch("/api/reviews", { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ owner: o, blockId: b, stars: 5, body: "free stuff" }) })).status, [owner, blocks.find((b) => b.type === "product")!.id] as string[]);
+  expect(await reviewAs(friend.p)).toBe(403);
   await giver.p.goto(product);
   await expect(giver.p.getByRole("link", { name: "Buy for $4" })).toBeVisible();
   await expect(giver.p.getByTestId("secret")).toHaveCount(0);

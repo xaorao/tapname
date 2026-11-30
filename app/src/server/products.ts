@@ -99,7 +99,7 @@ export async function setDeliverable(owner: Address, blockId: string, d: { kind:
   }
 }
 
-export type Access = { allowed: boolean; why: "owner" | "bought" | "not-signed-in" | "not-bought" | "underpaid"; receiptId?: number };
+export type Access = { allowed: boolean; why: "owner" | "bought" | "gift" | "not-signed-in" | "not-bought" | "underpaid"; receiptId?: number };
 
 /**
  * May `viewer` open this product? Yes if they own the page, or if the chain holds a receipt from the product's
@@ -113,7 +113,8 @@ export async function accessTo(viewer: Address | null, owner: Address, product: 
   await syncReceipts(0).catch(() => undefined);
   // Someone who was given this product holds it through the giver's receipt.
   const gift = giftFor(viewer, owner, product.id);
-  if (gift) return { allowed: true, why: "bought", receiptId: gift.receiptId };
+  // it opens for them as it would for a buyer, but they did not pay, so it is not theirs to review
+  if (gift) return { allowed: true, why: "gift", receiptId: gift.receiptId };
   const id = await publicClient.readContract({ address: ADDR.receipts, abi: receiptsAbi, functionName: "latest", args: [ADDR.checkout, viewer, ref] });
   if (id === 0n) return { allowed: false, why: "not-bought" };
   const r = await publicClient.readContract({ address: ADDR.receipts, abi: receiptsAbi, functionName: "get", args: [id] });

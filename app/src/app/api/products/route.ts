@@ -30,7 +30,7 @@ export async function GET(req: Request) {
     const stock = d?.kind === "keys" ? keysLeft(owner, blockId) : null;
     if (!access.allowed || !d) return { access, ready: !!d && stock !== 0, stock };
     // A licence key is handed to a buyer once and stays theirs; the owner sees how many are left instead.
-    const key = d.kind === "keys" && access.why === "bought" && session ? keyFor(owner, blockId, session.wallet, access.receiptId ?? 0) : null;
+    const key = d.kind === "keys" && (access.why === "bought" || access.why === "gift") && session ? keyFor(owner, blockId, session.wallet, access.receiptId ?? 0) : null;
     return {
       access,
       ready: true,

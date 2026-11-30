@@ -159,7 +159,8 @@ if (only === "all" || only === "goods") {
   await recycle("after the print and the brush pack");
 }
 
-if (only === "all" || only === "gift") {
+if (only === "all" || only === "gift" || only === "receive") {
+  if (only !== "receive") {
   const all = await (async () => { await p.goto(`${BASE}/app`); await p.getByTestId("save-status").waitFor(); return blocks(); })();
   const sticker = all.find((b) => b.title === "My sticker pack").id;
   const giver = await buyer("p4fan4", 4.0);
@@ -188,16 +189,21 @@ if (only === "all" || only === "gift") {
     const t = await giver.page.locator("body").innerText();
     return !/You bought this\. It is yours\./.test(t) ? { note: (t.match(/[^\n]*(gave|gift)[^\n]*/i) || ["not shown as theirs"])[0] } : { ok: false, note: "still shown as the giver's" };
   });
+  }
+  const all2 = await (async () => { await p.goto(`${BASE}/app`); await p.getByTestId("save-status").waitFor(); return blocks(); })();
+  const sticker2 = all2.find((b) => b.title === "My sticker pack").id;
   const r = await person("fan1", { size: "desktop", theme: "light" });
   await passkey(r);
   await step(r, L, "the friend who was given it can open it", async () => {
-    await r.page.goto(`${BASE}/${handle}/p/${sticker}`);
-    const signIn = r.page.getByRole("button", { name: /I already bought this: sign in|Sign in/ }).first();
-    if (await signIn.isVisible({ timeout: 8000 }).catch(() => false)) await signIn.click();
+    await r.page.goto(`${BASE}/${handle}/p/${sticker2}`);
+    const signIn = r.page.getByRole("button", { name: "I already bought this: sign in" });
+    const mine = r.page.getByTestId("unlocked");
+    await Promise.race([signIn.waitFor({ timeout: 30_000 }), mine.waitFor({ timeout: 30_000 })]).catch(() => {});
+    if (await signIn.isVisible()) await signIn.click();
     await r.page.getByText(/You bought this\. It is yours\.|given to you|gift/i).first().waitFor({ timeout: 60_000 });
     return { note: (await r.page.locator("body").innerText()).match(/[^\n]*(yours|gift|given)[^\n]*/i)?.[0] ?? "opens" };
   });
-  await giver.ctx.close();
+  if (only !== "receive") await giver.ctx.close();
   await r.ctx.close();
   await recycle("after the gift");
 }

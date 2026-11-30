@@ -11,7 +11,7 @@ import { GiftBox } from "./GiftBox";
 import { Reviews } from "./Reviews";
 
 type Reply = {
-  access: { allowed: boolean; why: "owner" | "bought" | "not-signed-in" | "not-bought" | "underpaid"; receiptId?: number };
+  access: { allowed: boolean; why: "owner" | "bought" | "gift" | "not-signed-in" | "not-bought" | "underpaid"; receiptId?: number };
   ready: boolean;
   kind?: "file" | "link" | "text" | "keys" | "parcel";
   stock?: number | null;
@@ -51,7 +51,7 @@ export function ProductAccess({ owner, slug, blockId, price, flexible, ready, cl
       <section className="card bg-mint stack push" style={{ borderRadius: 24, gap: 10 }} aria-label="Yours" data-testid="unlocked">
         <div className="row">
           <span className="icon-tile bg-cream"><Icon name="check" stroke={3.200} /></span>
-          <span className="display" style={{ fontSize: 16 }}>{a.why === "owner" ? "This is your product" : "You bought this. It is yours."}</span>
+          <span className="display" style={{ fontSize: 16 }}>{a.why === "owner" ? "This is your product" : a.why === "gift" ? "This was given to you. It is yours." : "You bought this. It is yours."}</span>
         </div>
         {reply.kind === "file" && reply.file && (
           <a href={`/api/files/${reply.file.id}?owner=${owner}&block=${blockId}`} className="btn primary block" download>
@@ -67,7 +67,7 @@ export function ProductAccess({ owner, slug, blockId, price, flexible, ready, cl
             <CopyButton text={reply.secret} />
           </div>
         )}
-        {reply.kind === "keys" && a.why === "bought" && (
+        {reply.kind === "keys" && (a.why === "bought" || a.why === "gift") && (
           reply.secret ? (
             <div className="stack" style={{ gap: 8 }}>
               <p className="small">Your licence key. It is yours alone and will always be shown here.</p>
