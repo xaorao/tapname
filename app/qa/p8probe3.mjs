@@ -1,0 +1,10 @@
+import { BASE, person } from "./lib.mjs";
+const EXT = "/Users/prateektripathi/hak/.qa/qiewallet-ext";
+const w = await person("p8wallet", { size: "desktop", theme: "light", video: false, extension: EXT });
+const c = (await w.ctx.cookies(BASE)).map((x) => `${x.name} exp ${x.expires > 0 ? new Date(x.expires * 1000).toISOString() : "session"}`);
+console.log("cookies at start:", c.join(", ") || "none");
+w.page.on("request", (r) => { if (/logout/.test(r.url())) console.log("LOGOUT CALLED", r.url()); });
+await w.page.goto(`${BASE}/app/money`);
+await w.page.waitForTimeout(6000);
+console.log("me:", await w.page.evaluate(async () => !!(await (await fetch("/api/account/me")).json()).account));
+await w.ctx.close();

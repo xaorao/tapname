@@ -269,7 +269,7 @@ function RenameForm({ account }: { account: Account }) {
   const { setPage } = useAccount();
   const current = account.page?.handle ?? "";
   const [name, setName] = useState("");
-  const [status, setStatus] = useState<{ ok: boolean; reason?: string } | null>(null);
+  const [status, setStatus] = useState<{ ok: boolean; reason?: string; ownsName?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<string | null>(null);
@@ -278,7 +278,7 @@ function RenameForm({ account }: { account: Account }) {
     setStatus(null);
     if (name.length < 3 || name === current) return;
     const t = setTimeout(() => {
-      api<{ ok: boolean; reason?: string }>(`/api/pages?handle=${encodeURIComponent(name)}`).then(setStatus).catch(() => setStatus(null));
+      api<{ ok: boolean; reason?: string; ownsName?: boolean }>(`/api/pages?handle=${encodeURIComponent(name)}`).then(setStatus).catch(() => setStatus(null));
     }, 350);
     return () => clearTimeout(t);
   }, [name, current]);
@@ -314,7 +314,11 @@ function RenameForm({ account }: { account: Account }) {
         <button type="submit" className="btn small primary" disabled={busy || !status?.ok}>{busy ? "Changing…" : "Change"}</button>
       </div>
       {status && !status.ok && <p className="small" role="status" data-testid="rename-status">{status.reason}</p>}
-      {status?.ok && <p className="small" role="status" data-testid="rename-status">{name} is free.</p>}
+      {status?.ok && (
+        <p className="small" role="status" data-testid="rename-status">
+          {status.ownsName ? `${name}.qie is your real name on the chain: your page will carry the real-name mark.` : `${name} is free.`}
+        </p>
+      )}
       {error && <p role="alert" className="notice bad">{error}</p>}
       {done && <p role="status" className="notice good">{done}</p>}
     </form>
