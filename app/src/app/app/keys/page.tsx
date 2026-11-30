@@ -313,6 +313,7 @@ function RenameForm({ account }: { account: Account }) {
         </label>
         <button type="submit" className="btn small primary" disabled={busy || !status?.ok}>{busy ? "Changing…" : "Change"}</button>
       </div>
+      {name !== "" && name === current && <p className="small" role="status" data-testid="rename-status">That is already your page&apos;s name.</p>}
       {status && !status.ok && <p className="small" role="status" data-testid="rename-status">{status.reason}</p>}
       {status?.ok && (
         <p className="small" role="status" data-testid="rename-status">

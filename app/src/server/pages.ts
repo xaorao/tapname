@@ -71,7 +71,8 @@ export function pageByWallet(wallet: Address): Page | null {
 export async function handleAvailability(handle: string, wallet?: Address): Promise<{ ok: boolean; reason?: string; ownsName?: boolean }> {
   const problem = handleProblem(handle);
   if (problem) return { ok: false, reason: problem };
-  if (pageByHandle(handle)) return { ok: false, reason: "Someone already has this one." };
+  const taken = pageByHandle(handle);
+  if (taken) return { ok: false, reason: wallet && isAddressEqual(taken.wallet, wallet) ? "That is already your page's name." : "Someone already has this one." };
   const owner = await qieNameOwner(handle);
   if (owner) {
     if (!wallet || !isAddressEqual(owner, wallet)) {

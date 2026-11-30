@@ -36,6 +36,8 @@ test("changing a page's name: the page moves, the old name is free, and nothing 
   await expect(page.getByRole("button", { name: "Change", exact: true })).toBeDisabled();
   await input.fill("anish");
   await expect(page.getByTestId("rename-status")).toContainText(/already has|real name/);
+  await input.fill(first);
+  await expect(page.getByTestId("rename-status")).toContainText("already your page's name");
   const second = uniqueHandle("new");
   await input.fill(second);
   await expect(page.getByTestId("rename-status")).toContainText("is free");
