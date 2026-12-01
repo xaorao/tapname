@@ -23,11 +23,16 @@ function Money({ account }: { account: Account }) {
   // dollars held as QUSDC, for instance from a page set to be paid in dollars (6 decimals)
   const [dollars, setDollars] = useState<bigint | null>(null);
   const [price, setPrice] = useState<Price | null>(null);
+  // the balance is read from QIE's public nodes; when none answers, say so instead of waiting forever
+  const [unreachable, setUnreachable] = useState(false);
 
   useEffect(() => {
     let alive = true;
     const read = () => {
-      publicClient.getBalance({ address: account.wallet }).then((b) => alive && setBalance(b)).catch(() => undefined);
+      publicClient
+        .getBalance({ address: account.wallet })
+        .then((b) => { if (alive) { setBalance(b); setUnreachable(false); } })
+        .catch(() => alive && setUnreachable(true));
       publicClient.readContract({ address: ADDR.qusdc, abi: erc20Abi, functionName: "balanceOf", args: [account.wallet] }).then((d) => alive && setDollars(d)).catch(() => undefined);
     };
     read();
@@ -63,6 +68,11 @@ function Money({ account }: { account: Account }) {
         </div>
       </section>
 
+      {unreachable && (
+        <p className="notice warn" role="status" data-testid="balance-unreachable">
+          The QIE network is not answering right now, so your balance cannot be shown. Your money is safe on the chain; this updates by itself when the network is back.
+        </p>
+      )}
       <nav aria-label="More" className="more-grid">
         {(
           [

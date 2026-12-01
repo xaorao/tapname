@@ -88,7 +88,14 @@ async function pressEverything(page: Page, where: string) {
   const url = page.url();
   // Ends or removes something, or changes what later screens show (hiding, moving, publishing): left to the journeys
   // that exercise it on purpose, so every later screen is still there to be checked.
-  const SKIP = /delete|remove|sign out|leave|cancel and|decline|stop the stream|give it back|take it back|i cannot come|^(hide|show|move) |unpin|^pin$|make (it )?private|hide from discover|delete this/i;
+  const SKIP = /delete|remove|sign out|leave|cancel and|decline|stop the stream|give it back|take it back|i cannot come|unpin|^pin$|make (it )?private|hide from discover|delete this/i;
+  // Controls that change the page but can be put back at once: each is used, checked, and undone by its opposite.
+  const UNDO: [RegExp, (label: string) => string][] = [
+    [/^Move (.+) up$/, (l) => l.replace(/ up$/, " down")],
+    [/^Move (.+) down$/, (l) => l.replace(/ down$/, " up")],
+    // the show switch keeps its name; pressing it again puts the block back
+    [/^Show (.+)$/, (l) => l],
+  ];
   const count = await page.locator("a[href], button, input, textarea, select, summary").count();
   for (let i = 0; i < count; i++) {
     await page.goto(url);
@@ -118,7 +125,19 @@ async function pressEverything(page: Page, where: string) {
       else if (info.tag === "input" && /file/.test(info.type)) { await el.setInputFiles({ name: "test.txt", mimeType: "text/plain", buffer: Buffer.from("test") }); did = "file chosen"; }
       else if (info.tag === "input" || info.tag === "textarea") { await el.fill(/number|decimal/.test(info.type) ? "1" : "test words"); did = "typed into"; }
       else if (info.tag === "select") { const opts = await el.locator("option").count(); if (opts > 1) await el.selectOption({ index: opts - 1 }); did = `chose option ${opts}`; }
-      else { await el.click({ timeout: 5000 }); await page.waitForTimeout(400); did = "pressed"; }
+      else {
+        await el.click({ timeout: 5000 });
+        await page.waitForTimeout(400);
+        did = "pressed";
+        const undo = UNDO.find(([re]) => re.test(info.label));
+        if (undo) {
+          // the opposite control appears once the change is made; pressing it puts the page back as it was
+          await page.waitForTimeout(1200);
+          const back = page.locator(`[aria-label="${undo[1](info.label).replace(/"/g, '\\"')}"]`).first();
+          if (await back.isVisible().catch(() => false)) { await back.click({ timeout: 5000 }); await page.waitForTimeout(1500); did = "pressed, then put back"; }
+          else did = "pressed (first or last place: no opposite to press)";
+        }
+      }
     } catch (e) {
       did = `could not use: ${(e as Error).message.split("\n")[0].slice(0, 80)}`;
     }

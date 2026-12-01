@@ -248,7 +248,7 @@ export function Builder({ account, welcome }: { account: Ready; welcome: boolean
           const k = KIND[b.type];
           const isOpen = open === b.id;
           return (
-            <div key={b.id} className="card" style={{ padding: 0, borderRadius: 20, boxShadow: "0 4px 0 var(--ink)", opacity: b.hidden ? 0.66 : 1 }} data-testid="block">
+            <div key={b.id} className="card" style={{ padding: 0, borderRadius: 20, boxShadow: b.hidden ? "none" : "0 4px 0 var(--ink)", borderStyle: b.hidden ? "dashed" : undefined }} data-testid="block" data-hidden={b.hidden ? "true" : undefined}>
               <div className="row" style={{ padding: "8px 10px 8px 6px", gap: 6 }}>
                 <div className="stack" style={{ gap: 0 }}>
                   <button type="button" className="btn ghost" style={{ minHeight: 34, minWidth: 40, padding: "0 6px", textDecoration: "none" }} aria-label={`Move ${b.title} up`} disabled={i === 0} onClick={() => move(i, -1)}><Icon name="up" size={16} stroke={3} /></button>
