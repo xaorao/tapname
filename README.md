@@ -2,8 +2,7 @@
 
 <h1 align="center">Tapname</h1>
 
-<p align="center"><b>Pay anyone by name, with your face.</b><br>
-One page at your <code>.qie</code> name that shows who you are and takes money.<br>
+<p align="center">One page at your <code>.qie</code> name that shows who you are and takes money.<br>
 No wallet app. No seed phrase. No gas. Live on QIE mainnet.</p>
 
 <p align="center">
@@ -33,20 +32,20 @@ New here? Press <b>Give me $1.10 to try it</b>. Your first payment needs no coin
 <tr>
 <td width="33%" valign="top">
 
-### 🙂 Nothing to set up
-Face ID makes your account inside your first payment. No app to install, no secret words to write down, no gas to buy.
+#### 🙂 Nothing to set up
+Face ID makes your account. No app, no seed words, no gas.
 
 </td>
 <td width="33%" valign="top">
 
-### 💸 Nothing held
-The owner is paid in the same transaction. There is no balance with us, so there is nothing to withdraw and nothing we could freeze.
+#### 💸 Nothing held
+Paid to the owner in the same transaction. Nothing for us to freeze.
 
 </td>
 <td width="33%" valign="top">
 
-### 🔍 Nothing to take on trust
-Every payment is a public receipt on the chain. The fee is 1%, fixed in a contract with no owner, no pause and no upgrade.
+#### 🔍 Nothing on trust
+Every payment is a public receipt. One fixed 1% fee.
 
 </td>
 </tr>
@@ -82,10 +81,10 @@ The [proof page](https://tapname.vercel.app/proof) reads the contracts live and 
 
 <table>
 <tr>
-<td align="center" width="25%"><h3>1%</h3>one fee, fixed forever</td>
-<td align="center" width="25%"><h3>0 QIE</h3>ever held by the checkout</td>
-<td align="center" width="25%"><h3>76 / 76</h3>safeguards caught when removed</td>
-<td align="center" width="25%"><h3>10 / 10</h3>judge runs passed on mainnet</td>
+<td align="center" width="25%"><h3>1%</h3>fixed fee</td>
+<td align="center" width="25%"><h3>0 QIE</h3>held by us</td>
+<td align="center" width="25%"><h3>76 / 76</h3>safeguards caught</td>
+<td align="center" width="25%"><h3>10 / 10</h3>judge runs passed</td>
 </tr>
 </table>
 
